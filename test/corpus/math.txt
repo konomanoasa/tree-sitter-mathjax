@@ -9,8 +9,10 @@ Fraction groups own their respective contents
 (formula
   (fraction
     name: (command_name)
-    numerator: (group (letter))
-    denominator: (group (letter))))
+    numerator: (group
+      (letter))
+    denominator: (group
+      (letter))))
 
 ==================
 Unbraced fraction arguments take one digit each
@@ -25,6 +27,31 @@ Unbraced fraction arguments take one digit each
     name: (command_name)
     numerator: (digits)
     denominator: (digits)))
+
+==================
+An unbraced command argument is one token
+==================
+
+\hat\alpha\hat'\hat\\\hat\over
+
+---
+
+(formula
+  (command
+    name: (command_name)
+    argument: (builtin))
+  (command
+    name: (command_name)
+    argument: (scripted_expression
+      (primes)))
+  (command
+    name: (command_name)
+    argument: (line_break
+      (row_separator)))
+  (command
+    name: (command_name)
+    argument: (infix
+      name: (command_name))))
 
 ==================
 A fraction must have a denominator
@@ -43,7 +70,12 @@ The fraction prefix does not split unknown control words
 
 ---
 
-(formula (control_sequence) (group (letter)) (group (letter)))
+(formula
+  (control_sequence)
+  (group
+    (letter))
+  (group
+    (letter)))
 
 ==================
 Root degree and radicand are separate
@@ -56,9 +88,37 @@ Root degree and radicand are separate
 (formula
   (radical
     name: (command_name)
-    index: (optional_argument (number (digits)))
-    radicand: (group (letter)))
-  (radical name: (command_name) radicand: (letter)))
+    index: (optional_argument
+      (number
+        (digits)))
+    radicand: (group
+      (letter)))
+  (radical
+    name: (command_name)
+    radicand: (letter)))
+
+==================
+Roots and scripts take a whole fraction as an unbraced argument
+==================
+
+\sqrt\frac12 x^\frac34
+
+---
+
+(formula
+  (radical
+    name: (command_name)
+    radicand: (fraction
+      name: (command_name)
+      numerator: (digits)
+      denominator: (digits)))
+  (scripted_expression
+    base: (letter)
+    (superscript
+      argument: (fraction
+        name: (command_name)
+        numerator: (digits)
+        denominator: (digits)))))
 
 ==================
 Only a grouped script consumes the whole number
@@ -71,11 +131,84 @@ x_i^2 x^12 x^{12}
 (formula
   (scripted_expression
     base: (letter)
-    (subscript argument: (letter))
-    (superscript argument: (digits)))
-  (scripted_expression base: (letter) (superscript argument: (digits)))
-  (number (digits))
-  (scripted_expression base: (letter) (superscript argument: (group (number (digits))))))
+    (subscript
+      argument: (letter))
+    (superscript
+      argument: (digits)))
+  (scripted_expression
+    base: (letter)
+    (superscript
+      argument: (digits)))
+  (number
+    (digits))
+  (scripted_expression
+    base: (letter)
+    (superscript
+      argument: (group
+        (number
+          (digits))))))
+
+==================
+Primes, scripts and limit modifiers share one base
+==================
+
+x'^2\sum^a\limits_b
+
+---
+
+(formula
+  (scripted_expression
+    base: (letter)
+    (primes)
+    (superscript
+      argument: (digits)))
+  (scripted_expression
+    base: (builtin)
+    (superscript
+      argument: (letter))
+    (limit_modifier
+      name: (command_name))
+    (subscript
+      argument: (letter))))
+
+==================
+A script after a declaration has no base
+==================
+
+x\bf^2
+
+---
+
+(formula
+  (letter)
+  (builtin)
+  (scripted_expression
+    (superscript
+      argument: (digits))))
+
+==================
+A script takes the whole number after a decimal point or an annotation
+==================
+
+x^.5y^\label{a}12
+
+---
+
+(formula
+  (scripted_expression
+    base: (letter)
+    (superscript
+      argument: (number
+        (digits))))
+  (scripted_expression
+    base: (letter)
+    (superscript
+      (reference
+        name: (command_name)
+        argument: (value_group
+          (value_text)))
+      argument: (number
+        (digits)))))
 
 ==================
 Duplicate superscripts require grouping
@@ -96,14 +229,116 @@ Nested delimiters keep the middle delimiter in its enclosing pair
 
 (formula
   (delimited_expression
-    opening: (left_delimiter name: (command_name) (delimiter))
+    opening: (left_delimiter
+      name: (command_name)
+      (delimiter))
     (delimited_expression
-      opening: (left_delimiter name: (command_name) (delimiter))
+      opening: (left_delimiter
+        name: (command_name)
+        (delimiter))
       (letter)
-      closing: (right_delimiter name: (command_name) (delimiter)))
-    (middle_delimiter name: (command_name) (delimiter))
+      closing: (right_delimiter
+        name: (command_name)
+        (delimiter)))
+    (middle_delimiter
+      name: (command_name)
+      (delimiter))
     (letter)
-    closing: (right_delimiter name: (command_name) (delimiter))))
+    closing: (right_delimiter
+      name: (command_name)
+      (delimiter))))
+
+==================
+Each part between middle delimiters takes its own infix
+==================
+
+\left(a\over b\middle|c\over d\right)
+
+---
+
+(formula
+  (delimited_expression
+    opening: (left_delimiter
+      name: (command_name)
+      (delimiter))
+    (letter)
+    (infix
+      name: (command_name))
+    (letter)
+    (middle_delimiter
+      name: (command_name)
+      (delimiter))
+    (letter)
+    (infix
+      name: (command_name))
+    (letter)
+    closing: (right_delimiter
+      name: (command_name)
+      (delimiter))))
+
+==================
+Each line of a body takes its own infix
+==================
+
+a\over b\\c\over d
+
+---
+
+(formula
+  (letter)
+  (infix
+    name: (command_name))
+  (letter)
+  (line_break
+    (row_separator))
+  (letter)
+  (infix
+    name: (command_name))
+  (letter))
+
+==================
+An undefined control sequence can stand as a delimiter
+==================
+
+\left\foo x\right)
+
+---
+
+(formula
+  (delimited_expression
+    opening: (left_delimiter
+      name: (command_name)
+      (control_sequence))
+    (letter)
+    closing: (right_delimiter
+      name: (command_name)
+      (delimiter))))
+
+==================
+Size commands accept a braced delimiter
+==================
+
+\big{(}\genfrac(]{0pt}{2}{a}{b}
+
+---
+
+(formula
+  (sized_delimiter
+    name: (command_name)
+    (delimiter_group
+      (delimiter)))
+  (fraction
+    name: (command_name)
+    left: (delimiter)
+    right: (delimiter)
+    thickness: (value_group
+      (value_text))
+    style: (value_group
+      (value_text))
+    numerator: (group
+      (letter))
+    denominator: (group
+      (letter))))
 
 ==================
 Right delimiter requires a matching opening
@@ -132,6 +367,104 @@ Prefix command and infix fraction marker differ
 ---
 
 (formula
-  (command name: (command_name) argument: (letter))
-  (infix name: (command_name))
+  (command
+    name: (command_name)
+    argument: (letter))
+  (infix
+    name: (command_name))
   (letter))
+
+==================
+A box owns the declarations before its item and can be the base of a script
+==================
+
+\raise1em\bf x^2
+
+---
+
+(formula
+  (scripted_expression
+    base: (dimension_command
+      name: (command_name)
+      length: (dimension
+        (number
+          (digits))
+        (unit))
+      (builtin)
+      argument: (letter))
+    (superscript
+      argument: (digits))))
+
+==================
+A box takes only the first of the scripts that follow it
+==================
+
+\raise1em_2^3
+
+---
+
+(formula
+  (scripted_expression
+    base: (dimension_command
+      name: (command_name)
+      length: (dimension
+        (number
+          (digits))
+        (unit))
+      argument: (scripted_expression
+        (subscript
+          argument: (digits))))
+    (superscript
+      argument: (digits))))
+
+==================
+An infix or a style that follows a bracket command is its whole argument
+==================
+
+\braket\over_2\braket\displaystyle a
+
+---
+
+(formula
+  (command
+    name: (command_name)
+    argument: (infix
+      name: (command_name)))
+  (scripted_expression
+    (subscript
+      argument: (digits)))
+  (command
+    name: (command_name)
+    argument: (builtin))
+  (letter))
+
+==================
+A stacked relation separates the label from its base
+==================
+
+\buildrel a\over b
+
+---
+
+(formula
+  (relation
+    name: (command_name)
+    (letter)
+    separator: (command_name)
+    base: (letter)))
+
+==================
+The argument after a middle command is one token
+==================
+
+\root\of 12
+
+---
+
+(formula
+  (indexed_root
+    name: (command_name)
+    separator: (command_name)
+    radicand: (digits))
+  (number
+    (digits)))

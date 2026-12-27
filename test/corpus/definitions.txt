@@ -10,10 +10,13 @@ Replacement text does not consume following arguments
   (macro_definition
     name: (command_name)
     target: (macro_name)
-    replacement: (replacement_group (control_sequence)))
+    replacement: (replacement_group
+      (control_sequence)))
   (control_sequence)
-  (group (letter))
-  (group (letter)))
+  (group
+    (letter))
+  (group
+    (letter)))
 
 ==================
 Replacement groups preserve parameter references
@@ -26,12 +29,18 @@ Replacement groups preserve parameter references
 (formula
   (macro_definition
     name: (command_name)
-    target: (name_group (macro_name))
-    count: (argument_count (digits))
+    target: (name_group
+      (macro_name))
+    count: (argument_count
+      (digits))
     replacement: (replacement_group
       (control_sequence)
-      (replacement_group (parameter_reference (digits)))
-      (replacement_group (parameter_reference (digits))))))
+      (replacement_group
+        (parameter_reference
+          (digits)))
+      (replacement_group
+        (parameter_reference
+          (digits))))))
 
 ==================
 Defaults and a bare target on a redefinition
@@ -45,9 +54,53 @@ Defaults and a bare target on a redefinition
   (macro_definition
     name: (command_name)
     target: (macro_name)
-    count: (argument_count (digits))
-    default: (default_argument (letter))
-    replacement: (replacement_group (parameter_reference (digits)))))
+    count: (argument_count
+      (digits))
+    default: (default_argument
+      (letter))
+    replacement: (replacement_group
+      (parameter_reference
+        (digits)))))
+
+==================
+A star after a definition command is the defined name
+==================
+
+\newcommand*{\f}{x}
+
+---
+
+(formula
+  (macro_definition
+    name: (command_name)
+    target: (macro_name)
+    replacement: (replacement_group
+      (control_sequence)))
+  (group
+    (letter)))
+
+==================
+Names and replacements may be single tokens
+==================
+
+\newcommand+x\renewcommand\f\g\newenvironment e(]
+
+---
+
+(formula
+  (macro_definition
+    name: (command_name)
+    target: (macro_name)
+    replacement: (letter))
+  (macro_definition
+    name: (command_name)
+    target: (macro_name)
+    replacement: (control_sequence))
+  (environment_definition
+    name: (command_name)
+    target: (identifier)
+    begin: (symbol)
+    end: (symbol)))
 
 ==================
 Delimited parameters preserve their separator
@@ -61,10 +114,35 @@ Delimited parameters preserve their separator
   (macro_definition
     name: (command_name)
     target: (macro_name)
-    (parameter (digits))
+    (parameter
+      (digits))
     (symbol)
-    (parameter (digits))
-    replacement: (replacement_group (parameter_reference (digits)))))
+    (parameter
+      (digits))
+    replacement: (replacement_group
+      (parameter_reference
+        (digits)))))
+
+==================
+A backslash before a parameter mark or the replacement separates parameters
+:cst
+==================
+\def\a\#1\{x}
+---
+
+0:0  - 0:13   formula
+0:0  - 0:13     macro_definition
+0:0  - 0:4        name: command_name `\\def`
+0:4  - 0:6        target: macro_name `\\a`
+0:6  - 0:7        symbol `\\`
+0:7  - 0:9        parameter
+0:7  - 0:8          "#"
+0:8  - 0:9          digits `1`
+0:9  - 0:10       symbol `\\`
+0:10 - 0:13       replacement: replacement_group
+0:10 - 0:11         "{"
+0:11 - 0:12         letter `x`
+0:12 - 0:13         "}"
 
 ==================
 Aliases accept a control sequence without expanding it
@@ -74,7 +152,11 @@ Aliases accept a control sequence without expanding it
 
 ---
 
-(formula (alias_definition name: (command_name) target: (macro_name) value: (control_sequence)))
+(formula
+  (alias_definition
+    name: (command_name)
+    target: (macro_name)
+    value: (control_sequence)))
 
 ==================
 An environment definition has two independent replacements
@@ -87,6 +169,40 @@ An environment definition has two independent replacements
 (formula
   (environment_definition
     name: (command_name)
-    target: (environment_name (identifier))
-    begin: (replacement_group (control_sequence))
-    end: (replacement_group (control_sequence))))
+    target: (environment_name
+      (identifier))
+    begin: (replacement_group
+      (control_sequence))
+    end: (replacement_group
+      (control_sequence))))
+
+==================
+Column types and arrows own their specific data
+==================
+
+\newcolumntype{d}[1]{>{$}#1}\Newextarrow{\a}{5,10}{0x21D4}
+
+---
+
+(formula
+  (column_definition
+    name: (command_name)
+    target: (value_group
+      (value_text))
+    count: (argument_count
+      (digits))
+    replacement: (replacement_group
+      (symbol)
+      (replacement_group
+        (symbol))
+      (parameter_reference
+        (digits))))
+  (arrow_definition
+    name: (command_name)
+    target: (name_group
+      (macro_name))
+    padding: (padding_group
+      (digits)
+      (digits))
+    code: (character_code
+      (digits))))

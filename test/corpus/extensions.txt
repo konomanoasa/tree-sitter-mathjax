@@ -7,7 +7,10 @@ Requiring physics leaves its commands unknown
 ---
 
 (formula
-  (require_command name: (command_name) argument: (value_group (value_text)))
+  (require_command
+    name: (command_name)
+    argument: (value_group
+      (value_text)))
   (control_sequence)
   (symbol)
   (letter)
@@ -22,9 +25,18 @@ Labels and unresolved references own literal values
 ---
 
 (formula
-  (reference name: (command_name) argument: (value_group (value_text)))
-  (reference name: (command_name) argument: (value_group (value_text)))
-  (reference name: (command_name) argument: (value_group (value_text))))
+  (reference
+    name: (command_name)
+    argument: (value_group
+      (value_text)))
+  (reference
+    name: (command_name)
+    argument: (value_group
+      (value_text)))
+  (reference
+    name: (command_name)
+    argument: (value_group
+      (value_text))))
 
 ==================
 Color model, color data and formula are separate
@@ -37,9 +49,34 @@ Color model, color data and formula are separate
 (formula
   (attribute_command
     name: (command_name)
-    option: (value_option (value_text))
-    value: (value_group (value_text))
-    argument: (group (letter))))
+    option: (value_option
+      (value_text))
+    value: (value_group
+      (value_text))
+    argument: (group
+      (letter))))
+
+==================
+A frame color and a background color have separate models
+==================
+
+\fcolorbox[RGB]{1,2,3}[rgb]{1,0,0}{a}
+
+---
+
+(formula
+  (attribute_command
+    name: (command_name)
+    option: (value_option
+      (value_text))
+    frame: (value_group
+      (value_text))
+    option: (value_option
+      (value_text))
+    color: (value_group
+      (value_text))
+    argument: (text_group
+      (text))))
 
 ==================
 Autoloaded chemistry data is independent of ordinary math
@@ -50,8 +87,14 @@ Autoloaded chemistry data is independent of ordinary math
 ---
 
 (formula
-  (chemical_expression name: (command_name) argument: (value_group (value_text)))
-  (chemical_expression name: (command_name) argument: (value_group (value_text))))
+  (chemical_expression
+    name: (command_name)
+    argument: (value_group
+      (value_text)))
+  (chemical_expression
+    name: (command_name)
+    argument: (value_group
+      (value_text))))
 
 ==================
 A URL fragment belongs to the attribute
@@ -64,8 +107,10 @@ A URL fragment belongs to the attribute
 (formula
   (attribute_command
     name: (command_name)
-    value: (value_group (value_text))
-    argument: (group (letter))))
+    value: (value_group
+      (value_text))
+    argument: (group
+      (letter))))
 
 ==================
 Phases of a toggle end at the explicit marker
@@ -78,8 +123,25 @@ Phases of a toggle end at the explicit marker
 (formula
   (toggle
     name: (command_name)
-    argument: (group (letter))
-    argument: (group (letter))
+    argument: (group
+      (letter))
+    argument: (group
+      (letter))
+    end: (command_name)))
+
+==================
+Toggle states may be single tokens
+==================
+
+\toggle a\alpha\endtoggle
+
+---
+
+(formula
+  (toggle
+    name: (command_name)
+    argument: (letter)
+    argument: (builtin)
     end: (command_name)))
 
 ==================
@@ -94,9 +156,29 @@ Proof commands take text with embedded math
   (environment
     begin: (command_name)
     opening: (environment_identifier)
-    (proof_command name: (command_name) argument: (text_group (inline_math (letter))))
+    (proof_command
+      name: (command_name)
+      argument: (text_group
+        (inline_math
+          (letter))))
     end: (command_name)
     closing: (environment_identifier)))
+
+==================
+The center mark separates the sides of a sequent
+==================
+
+\Axiom$a\fCenter b$
+
+---
+
+(formula
+  (proof_command
+    name: (command_name)
+    argument: (inline_math
+      (letter)
+      separator: (command_name)
+      (letter))))
 
 ==================
 Dimensions and character codes preserve signs and bases
@@ -107,8 +189,59 @@ Dimensions and character codes preserve signs and bases
 ---
 
 (formula
-  (dimension_command name: (command_name) length: (dimension (number (digits) (digits)) (unit)))
-  (character_command name: (command_name) code: (character_code (digits))))
+  (dimension_command
+    name: (command_name)
+    length: (dimension
+      (number
+        (digits)
+        (digits))
+      (unit)))
+  (character_command
+    name: (command_name)
+    code: (character_code
+      (digits))))
+
+==================
+A character code separates its base from its digits
+:cst
+==================
+\char"4F\char`\{
+---
+
+0:0  - 0:16   formula
+0:0  - 0:8      character_command
+0:0  - 0:5        name: command_name `\\char`
+0:5  - 0:8        code: character_code
+0:5  - 0:6          "\""
+0:6  - 0:8          digits `4F`
+0:8  - 0:16     character_command
+0:8  - 0:13       name: command_name `\\char`
+0:13 - 0:16       code: character_code
+0:13 - 0:14         "\`"
+0:14 - 0:16         character `\\{`
+
+==================
+A rule separates its shift from its size
+==================
+
+\rule[1pt]{2em}{3,5mm}
+
+---
+
+(formula
+  (dimension_command
+    name: (command_name)
+    option: (value_option
+      (value_text))
+    length: (dimension
+      (number
+        (digits))
+      (unit))
+    length: (dimension
+      (number
+        (digits)
+        (digits))
+      (unit))))
 
 ==================
 An incomplete command cannot serve as an unbraced fraction argument
@@ -128,7 +261,36 @@ Legacy root separates degree from radicand
 ---
 
 (formula
-  (indexed_root name: (command_name) (number (digits)) separator: (command_name) radicand: (letter)))
+  (indexed_root
+    name: (command_name)
+    (number
+      (digits))
+    separator: (command_name)
+    radicand: (letter)))
+
+==================
+Bars divide the group into parts with their own infix and scripts
+==================
+
+\Braket{a\over b|^2}\braket x
+
+---
+
+(formula
+  (command
+    name: (command_name)
+    argument: (group
+      (letter)
+      (infix
+        name: (command_name))
+      (letter)
+      (symbol)
+      (scripted_expression
+        (superscript
+          argument: (digits)))))
+  (command
+    name: (command_name)
+    argument: (letter)))
 
 ==================
 Size and operator limits precede their arguments
@@ -141,6 +303,13 @@ Size and operator limits precede their arguments
 (formula
   (scripted_expression
     base: (builtin)
-    (limit_modifier name: (command_name))
-    (subscript argument: (group (letter) (symbol) (number (digits))))
-    (superscript argument: (letter))))
+    (limit_modifier
+      name: (command_name))
+    (subscript
+      argument: (group
+        (letter)
+        (symbol)
+        (number
+          (digits))))
+    (superscript
+      argument: (letter))))

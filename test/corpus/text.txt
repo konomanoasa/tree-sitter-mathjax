@@ -7,7 +7,10 @@ Text retains whitespace and resumes math after the group
 ---
 
 (formula
-  (text_command name: (command_name) argument: (text_group (text)))
+  (text_command
+    name: (command_name)
+    argument: (text_group
+      (text)))
   (letter)
   (letter))
 
@@ -23,10 +26,38 @@ Style groups and both forms of inline math have local boundaries
   (text_command
     name: (command_name)
     argument: (text_group
-      (text_style name: (command_name) argument: (text_group (text)))
+      (text_style
+        name: (command_name)
+        argument: (text_group
+          (text)))
       (text)
-      (inline_math (letter))
-      (inline_math (letter)))))
+      (inline_math
+        (letter))
+      (inline_math
+        (letter)))))
+
+==================
+Accents own one character or a group
+==================
+
+\text{\'e\u{a}}\mbox x
+
+---
+
+(formula
+  (text_command
+    name: (command_name)
+    argument: (text_group
+      (text_style
+        name: (command_name)
+        argument: (text))
+      (text_style
+        name: (command_name)
+        argument: (text_group
+          (text)))))
+  (text_command
+    name: (command_name)
+    argument: (text)))
 
 ==================
 Text comment ends at the enclosing group
@@ -37,7 +68,12 @@ Text comment ends at the enclosing group
 ---
 
 (formula
-  (text_command name: (command_name) argument: (text_group (text) (comment (comment_text))))
+  (text_command
+    name: (command_name)
+    argument: (text_group
+      (text)
+      (comment
+        (comment_text))))
   (letter))
 
 ==================

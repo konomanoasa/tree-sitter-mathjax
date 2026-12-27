@@ -150,6 +150,7 @@ const captureNames = [
   "punctuation.delimiter",
   "punctuation.special",
   "comment",
+  "character",
 ];
 let highlight;
 
@@ -269,6 +270,46 @@ test("Matrix names, column separators and line breaks", () => {
     [24, 25, "punctuation.bracket"],
     [25, 31, "type.builtin"],
     [31, 32, "punctuation.bracket"],
+  ]);
+});
+
+test("Arrow marks and their labels", () => {
+  const source = "\\begin{CD}A@>a>>\\end{CD}";
+  assertCaptures(source, highlight(grammars[0].scope, source), [
+    [0, 6, "function.builtin"],
+    [6, 7, "punctuation.bracket"],
+    [7, 9, "type.builtin"],
+    [9, 10, "punctuation.bracket"],
+    [10, 11, "variable"],
+    [11, 13, "operator"],
+    [13, 14, "variable"],
+    [14, 16, "operator"],
+    [16, 20, "function.builtin"],
+    [20, 21, "punctuation.bracket"],
+    [21, 23, "type.builtin"],
+    [23, 24, "punctuation.bracket"],
+  ]);
+});
+
+test("Paddings, code bases, quoted characters and dimensions", () => {
+  const source = "\\Newextarrow\\a{5,10}{0x41}\\char`b\\kern-1em";
+  assertCaptures(source, highlight(grammars[0].scope, source), [
+    [0, 12, "function.builtin"],
+    [12, 14, "function.macro"],
+    [14, 15, "punctuation.bracket"],
+    [15, 16, "number"],
+    [16, 17, "punctuation.delimiter"],
+    [17, 19, "number"],
+    [19, 21, "punctuation.bracket"],
+    [21, 23, "operator"],
+    [23, 25, "number"],
+    [25, 26, "punctuation.bracket"],
+    [26, 31, "function.builtin"],
+    [31, 33, "character"],
+    [33, 38, "function.builtin"],
+    [38, 39, "operator"],
+    [39, 40, "number"],
+    [40, 42, "type.builtin"],
   ]);
 });
 

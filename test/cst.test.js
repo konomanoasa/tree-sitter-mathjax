@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import language from "@konomanoasa/tree-sitter-mathjax";
 import { buildParser, createTreeSitter } from "../scripts/tree-sitter.js";
+import nodeTypes from "../src/node-types.json" with { type: "json" };
 import { createParser } from "./support/parser.js";
+
+function nodes(root) {
+  return [root, ...root.children.flatMap(nodes)];
+}
 
 test("Nested group fields refer to the immediate delimiters and preserve their ranges", () => {
   const root = createParser().parse("{x{}}").rootNode;
@@ -22,6 +27,60 @@ test("Nested group fields refer to the immediate delimiters and preserve their r
   );
   assert.ok(metadata && "fields" in metadata);
   assert.deepEqual(Object.keys(metadata.fields), ["closing", "opening"]);
+});
+
+test("Every element of a cell, a scripted expression and an arrow label is required", () => {
+  for (const type of ["cell", "scripted_expression", "arrow_label"]) {
+    const metadata = nodeTypes.find((node) => node.type === type);
+    assert.equal(metadata?.children?.required, true, type);
+  }
+});
+
+test("Leaves cover the source except layout between tokens", () => {
+  const parser = createParser();
+  const sources = [
+    "x\\ y\\\n1{,}234.5 \u00a0{a'’}^2_3 .5",
+    "\\sqrt[a% b]{c}\\genfrac(]{0pt}{2}{a}{b}\\big{(}",
+    "\\begin{CD}A @ >a>b> B\\\\@= % c\n\\end{CD}\\\\*",
+    "\\text{a % b}\\text{\\'e $x$\\(y\\)}\\verb |a |",
+    '\\char"4F\\char`\\{\\unicode[.5,1]{x41}\\U{41}\\kern-,5em',
+    "\\def\\a\\#1.{#1#x}\\newcolumntype{d}[1][a]{>{b}}\\let\\f= {",
+    "\\Newextarrow{\\a}{5,10}{0x21D4}\\fcolorbox[RGB]{1,2,3}{b}{c}",
+    "\\Axiom$a\\fCenter b$\\toggle{a}b\\endtoggle\\label{a{b}c}",
+  ];
+  for (const source of sources) {
+    const root = parser.parse(source).rootNode;
+    assert.equal(root.hasError, false, source);
+    let end = 0;
+    for (const leaf of nodes(root).filter((node) => node.childCount === 0)) {
+      assert.match(
+        source.slice(end, leaf.startIndex),
+        /^[ \n\u00a0]*$/,
+        source,
+      );
+      assert.ok(leaf.endIndex > leaf.startIndex, source);
+      end = leaf.endIndex;
+    }
+    assert.equal(end, source.length, source);
+  }
+});
+
+test("An incomplete command always leaves a visible error or missing node", () => {
+  const parser = createParser();
+  for (const source of [
+    "x^\\big",
+    "x^\\char",
+    "\\let'",
+    "\\def(x)",
+    "x^\\label",
+  ]) {
+    const root = parser.parse(source).rootNode;
+    assert.equal(root.hasError, true, source);
+    assert.ok(
+      nodes(root).some((node) => node.isError || node.isMissing),
+      source,
+    );
+  }
 });
 
 test("Only the initial BOM is skipped and one symbol spans a split UTF-16 pair", () => {

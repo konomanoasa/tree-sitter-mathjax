@@ -21,8 +21,10 @@ Unknown commands do not own following groups
 
 (formula
   (control_sequence)
-  (group (letter))
-  (group (letter)))
+  (group
+    (letter))
+  (group
+    (letter)))
 
 ==================
 Escaped braces and percent signs do not open groups or comments
@@ -38,9 +40,43 @@ y%
   (letter)
   (builtin)
   (builtin)
-  (comment (comment_text))
+  (comment
+    (comment_text))
   (letter)
   (comment))
+
+==================
+A backslash before a line break is a space
+==================
+
+x\
+y
+
+---
+
+(formula
+  (letter)
+  (builtin)
+  (letter))
+
+==================
+A wide space is skipped before an argument and after a prime but is a symbol between elements
+==================
+
+\hat　x'　^2　y
+
+---
+
+(formula
+  (scripted_expression
+    base: (command
+      name: (command_name)
+      argument: (letter))
+    (primes)
+    (superscript
+      argument: (digits)))
+  (symbol)
+  (letter))
 
 ==================
 Decimal and thousands separators require adjacent digits
@@ -51,12 +87,20 @@ Decimal and thousands separators require adjacent digits
 ---
 
 (formula
-  (number (digits) (digits) (digits))
-  (number (digits))
-  (number (digits))
-  (number (digits))
-  (group (symbol))
-  (number (digits)))
+  (number
+    (digits)
+    (digits)
+    (digits))
+  (number
+    (digits))
+  (number
+    (digits))
+  (number
+    (digits))
+  (group
+    (symbol))
+  (number
+    (digits)))
 
 ==================
 An unmatched closing group is rejected

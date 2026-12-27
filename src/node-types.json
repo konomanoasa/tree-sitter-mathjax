@@ -25,7 +25,7 @@
       },
       "value": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "control_sequence",
@@ -51,6 +51,24 @@
     "type": "alignment_command",
     "named": true,
     "fields": {
+      "argument": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "value_group",
+            "named": true
+          },
+          {
+            "type": "value_text",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
@@ -90,10 +108,25 @@
     },
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "digits",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "arrow_label",
           "named": true
         }
       ]
@@ -108,7 +141,7 @@
         "required": true,
         "types": [
           {
-            "type": "value_group",
+            "type": "character_code",
             "named": true
           }
         ]
@@ -128,7 +161,7 @@
         "required": true,
         "types": [
           {
-            "type": "value_group",
+            "type": "padding_group",
             "named": true
           }
         ]
@@ -138,11 +171,166 @@
         "required": true,
         "types": [
           {
+            "type": "macro_name",
+            "named": true
+          },
+          {
             "type": "name_group",
             "named": true
           }
         ]
       }
+    }
+  },
+  {
+    "type": "arrow_label",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "alias_definition",
+          "named": true
+        },
+        {
+          "type": "alignment_command",
+          "named": true
+        },
+        {
+          "type": "arrow_definition",
+          "named": true
+        },
+        {
+          "type": "attribute_command",
+          "named": true
+        },
+        {
+          "type": "builtin",
+          "named": true
+        },
+        {
+          "type": "character_command",
+          "named": true
+        },
+        {
+          "type": "chemical_expression",
+          "named": true
+        },
+        {
+          "type": "column_definition",
+          "named": true
+        },
+        {
+          "type": "command",
+          "named": true
+        },
+        {
+          "type": "control_sequence",
+          "named": true
+        },
+        {
+          "type": "delimited_expression",
+          "named": true
+        },
+        {
+          "type": "dimension_command",
+          "named": true
+        },
+        {
+          "type": "environment",
+          "named": true
+        },
+        {
+          "type": "environment_definition",
+          "named": true
+        },
+        {
+          "type": "fraction",
+          "named": true
+        },
+        {
+          "type": "group",
+          "named": true
+        },
+        {
+          "type": "indexed_root",
+          "named": true
+        },
+        {
+          "type": "infix",
+          "named": true
+        },
+        {
+          "type": "letter",
+          "named": true
+        },
+        {
+          "type": "line_break",
+          "named": true
+        },
+        {
+          "type": "macro_definition",
+          "named": true
+        },
+        {
+          "type": "matrix_command",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "proof_command",
+          "named": true
+        },
+        {
+          "type": "radical",
+          "named": true
+        },
+        {
+          "type": "reference",
+          "named": true
+        },
+        {
+          "type": "relation",
+          "named": true
+        },
+        {
+          "type": "require_command",
+          "named": true
+        },
+        {
+          "type": "scripted_expression",
+          "named": true
+        },
+        {
+          "type": "sized_delimiter",
+          "named": true
+        },
+        {
+          "type": "symbol",
+          "named": true
+        },
+        {
+          "type": "text_command",
+          "named": true
+        },
+        {
+          "type": "toggle",
+          "named": true
+        },
+        {
+          "type": "unknown_environment",
+          "named": true
+        },
+        {
+          "type": "verbatim",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -174,7 +362,19 @@
             "named": true
           },
           {
+            "type": "infix",
+            "named": true
+          },
+          {
             "type": "letter",
+            "named": true
+          },
+          {
+            "type": "line_break",
+            "named": true
+          },
+          {
+            "type": "scripted_expression",
             "named": true
           },
           {
@@ -183,6 +383,10 @@
           },
           {
             "type": "text",
+            "named": true
+          },
+          {
+            "type": "text_builtin",
             "named": true
           },
           {
@@ -274,7 +478,7 @@
         ]
       },
       "option": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -306,11 +510,19 @@
         "required": false,
         "types": [
           {
+            "type": "comment",
+            "named": true
+          },
+          {
             "type": "control_sequence",
             "named": true
           },
           {
             "type": "text",
+            "named": true
+          },
+          {
+            "type": "text_builtin",
             "named": true
           },
           {
@@ -407,11 +619,19 @@
           "named": true
         },
         {
+          "type": "comment",
+          "named": true
+        },
+        {
           "type": "control_sequence",
           "named": true
         },
         {
           "type": "delimited_expression",
+          "named": true
+        },
+        {
+          "type": "digits",
           "named": true
         },
         {
@@ -443,6 +663,10 @@
           "named": true
         },
         {
+          "type": "inline_math",
+          "named": true
+        },
+        {
           "type": "letter",
           "named": true
         },
@@ -456,6 +680,10 @@
         },
         {
           "type": "number",
+          "named": true
+        },
+        {
+          "type": "proof_command",
           "named": true
         },
         {
@@ -487,7 +715,27 @@
           "named": true
         },
         {
+          "type": "text",
+          "named": true
+        },
+        {
+          "type": "text_attribute",
+          "named": true
+        },
+        {
+          "type": "text_builtin",
+          "named": true
+        },
+        {
           "type": "text_command",
+          "named": true
+        },
+        {
+          "type": "text_group",
+          "named": true
+        },
+        {
+          "type": "text_style",
           "named": true
         },
         {
@@ -514,19 +762,11 @@
       "required": true,
       "types": [
         {
-          "type": "control_sequence",
+          "type": "character",
           "named": true
         },
         {
           "type": "digits",
-          "named": true
-        },
-        {
-          "type": "letter",
-          "named": true
-        },
-        {
-          "type": "symbol",
           "named": true
         }
       ]
@@ -542,18 +782,6 @@
         "types": [
           {
             "type": "character_code",
-            "named": true
-          },
-          {
-            "type": "control_sequence",
-            "named": true
-          },
-          {
-            "type": "value_group",
-            "named": true
-          },
-          {
-            "type": "value_text",
             "named": true
           }
         ]
@@ -628,6 +856,16 @@
           }
         ]
       },
+      "default": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "default_argument",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
@@ -643,7 +881,27 @@
         "required": true,
         "types": [
           {
+            "type": "comment",
+            "named": true
+          },
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "digits",
+            "named": true
+          },
+          {
+            "type": "letter",
+            "named": true
+          },
+          {
             "type": "replacement_group",
+            "named": true
+          },
+          {
+            "type": "symbol",
             "named": true
           }
         ]
@@ -677,24 +935,6 @@
         "required": false,
         "types": [
           {
-            "type": "control_sequence",
-            "named": true
-          },
-          {
-            "type": "replacement_group",
-            "named": true
-          }
-        ]
-      },
-      "argument": {
-        "multiple": true,
-        "required": true,
-        "types": [
-          {
-            "type": "builtin",
-            "named": true
-          },
-          {
             "type": "comment",
             "named": true
           },
@@ -707,7 +947,81 @@
             "named": true
           },
           {
+            "type": "letter",
+            "named": true
+          },
+          {
+            "type": "replacement_group",
+            "named": true
+          },
+          {
+            "type": "symbol",
+            "named": true
+          }
+        ]
+      },
+      "argument": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "attribute_command",
+            "named": true
+          },
+          {
+            "type": "builtin",
+            "named": true
+          },
+          {
+            "type": "character_command",
+            "named": true
+          },
+          {
+            "type": "chemical_expression",
+            "named": true
+          },
+          {
+            "type": "command",
+            "named": true
+          },
+          {
+            "type": "comment",
+            "named": true
+          },
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "delimited_expression",
+            "named": true
+          },
+          {
+            "type": "digits",
+            "named": true
+          },
+          {
+            "type": "dimension_command",
+            "named": true
+          },
+          {
+            "type": "environment",
+            "named": true
+          },
+          {
+            "type": "fraction",
+            "named": true
+          },
+          {
             "type": "group",
+            "named": true
+          },
+          {
+            "type": "indexed_root",
+            "named": true
+          },
+          {
+            "type": "infix",
             "named": true
           },
           {
@@ -715,7 +1029,55 @@
             "named": true
           },
           {
+            "type": "line_break",
+            "named": true
+          },
+          {
+            "type": "matrix_command",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "radical",
+            "named": true
+          },
+          {
+            "type": "reference",
+            "named": true
+          },
+          {
+            "type": "relation",
+            "named": true
+          },
+          {
+            "type": "scripted_expression",
+            "named": true
+          },
+          {
+            "type": "sized_delimiter",
+            "named": true
+          },
+          {
             "type": "symbol",
+            "named": true
+          },
+          {
+            "type": "text_command",
+            "named": true
+          },
+          {
+            "type": "toggle",
+            "named": true
+          },
+          {
+            "type": "unknown_environment",
+            "named": true
+          },
+          {
+            "type": "verbatim",
             "named": true
           }
         ]
@@ -737,9 +1099,71 @@
           {
             "type": "optional_argument",
             "named": true
+          },
+          {
+            "type": "value_option",
+            "named": true
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "alias_definition",
+          "named": true
+        },
+        {
+          "type": "alignment_command",
+          "named": true
+        },
+        {
+          "type": "arrow_definition",
+          "named": true
+        },
+        {
+          "type": "attribute_command",
+          "named": true
+        },
+        {
+          "type": "builtin",
+          "named": true
+        },
+        {
+          "type": "column_definition",
+          "named": true
+        },
+        {
+          "type": "dimension_command",
+          "named": true
+        },
+        {
+          "type": "environment_definition",
+          "named": true
+        },
+        {
+          "type": "macro_definition",
+          "named": true
+        },
+        {
+          "type": "proof_command",
+          "named": true
+        },
+        {
+          "type": "reference",
+          "named": true
+        },
+        {
+          "type": "require_command",
+          "named": true
+        },
+        {
+          "type": "text_command",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -792,10 +1216,6 @@
       "multiple": true,
       "required": false,
       "types": [
-        {
-          "type": "comment",
-          "named": true
-        },
         {
           "type": "control_sequence",
           "named": true
@@ -854,6 +1274,10 @@
       "types": [
         {
           "type": "alias_definition",
+          "named": true
+        },
+        {
+          "type": "alignment_command",
           "named": true
         },
         {
@@ -945,6 +1369,10 @@
           "named": true
         },
         {
+          "type": "proof_command",
+          "named": true
+        },
+        {
           "type": "radical",
           "named": true
         },
@@ -997,6 +1425,46 @@
     "fields": {}
   },
   {
+    "type": "delimiter_group",
+    "named": true,
+    "fields": {
+      "closing": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "}",
+            "named": false
+          }
+        ]
+      },
+      "opening": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "{",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "control_sequence",
+          "named": true
+        },
+        {
+          "type": "delimiter",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "dimension",
     "named": true,
     "fields": {},
@@ -1024,7 +1492,23 @@
         "required": false,
         "types": [
           {
+            "type": "attribute_command",
+            "named": true
+          },
+          {
             "type": "builtin",
+            "named": true
+          },
+          {
+            "type": "character_command",
+            "named": true
+          },
+          {
+            "type": "chemical_expression",
+            "named": true
+          },
+          {
+            "type": "command",
             "named": true
           },
           {
@@ -1036,7 +1520,19 @@
             "named": true
           },
           {
-            "type": "digits",
+            "type": "delimited_expression",
+            "named": true
+          },
+          {
+            "type": "dimension_command",
+            "named": true
+          },
+          {
+            "type": "environment",
+            "named": true
+          },
+          {
+            "type": "fraction",
             "named": true
           },
           {
@@ -1044,7 +1540,47 @@
             "named": true
           },
           {
+            "type": "indexed_root",
+            "named": true
+          },
+          {
+            "type": "infix",
+            "named": true
+          },
+          {
             "type": "letter",
+            "named": true
+          },
+          {
+            "type": "line_break",
+            "named": true
+          },
+          {
+            "type": "matrix_command",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "radical",
+            "named": true
+          },
+          {
+            "type": "reference",
+            "named": true
+          },
+          {
+            "type": "relation",
+            "named": true
+          },
+          {
+            "type": "scripted_expression",
+            "named": true
+          },
+          {
+            "type": "sized_delimiter",
             "named": true
           },
           {
@@ -1056,7 +1592,27 @@
             "named": true
           },
           {
+            "type": "text_builtin",
+            "named": true
+          },
+          {
+            "type": "text_command",
+            "named": true
+          },
+          {
             "type": "text_group",
+            "named": true
+          },
+          {
+            "type": "toggle",
+            "named": true
+          },
+          {
+            "type": "unknown_environment",
+            "named": true
+          },
+          {
+            "type": "verbatim",
             "named": true
           }
         ]
@@ -1068,14 +1624,6 @@
           {
             "type": "dimension",
             "named": true
-          },
-          {
-            "type": "{",
-            "named": false
-          },
-          {
-            "type": "}",
-            "named": false
           }
         ]
       },
@@ -1099,6 +1647,64 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "alias_definition",
+          "named": true
+        },
+        {
+          "type": "alignment_command",
+          "named": true
+        },
+        {
+          "type": "arrow_definition",
+          "named": true
+        },
+        {
+          "type": "attribute_command",
+          "named": true
+        },
+        {
+          "type": "builtin",
+          "named": true
+        },
+        {
+          "type": "column_definition",
+          "named": true
+        },
+        {
+          "type": "dimension_command",
+          "named": true
+        },
+        {
+          "type": "environment_definition",
+          "named": true
+        },
+        {
+          "type": "macro_definition",
+          "named": true
+        },
+        {
+          "type": "proof_command",
+          "named": true
+        },
+        {
+          "type": "reference",
+          "named": true
+        },
+        {
+          "type": "require_command",
+          "named": true
+        },
+        {
+          "type": "text_command",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -1110,7 +1716,19 @@
         "required": false,
         "types": [
           {
+            "type": "digits",
+            "named": true
+          },
+          {
             "type": "group",
+            "named": true
+          },
+          {
+            "type": "letter",
+            "named": true
+          },
+          {
+            "type": "symbol",
             "named": true
           }
         ]
@@ -1156,11 +1774,15 @@
         ]
       },
       "option": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
             "type": "optional_argument",
+            "named": true
+          },
+          {
+            "type": "value_option",
             "named": true
           }
         ]
@@ -1172,6 +1794,10 @@
       "types": [
         {
           "type": "alias_definition",
+          "named": true
+        },
+        {
+          "type": "alignment_command",
           "named": true
         },
         {
@@ -1200,6 +1826,10 @@
         },
         {
           "type": "command",
+          "named": true
+        },
+        {
+          "type": "comment",
           "named": true
         },
         {
@@ -1322,7 +1952,27 @@
         "required": true,
         "types": [
           {
+            "type": "comment",
+            "named": true
+          },
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "digits",
+            "named": true
+          },
+          {
+            "type": "letter",
+            "named": true
+          },
+          {
             "type": "replacement_group",
+            "named": true
+          },
+          {
+            "type": "symbol",
             "named": true
           }
         ]
@@ -1352,7 +2002,27 @@
         "required": true,
         "types": [
           {
+            "type": "comment",
+            "named": true
+          },
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "digits",
+            "named": true
+          },
+          {
+            "type": "letter",
+            "named": true
+          },
+          {
             "type": "replacement_group",
+            "named": true
+          },
+          {
+            "type": "symbol",
             "named": true
           }
         ]
@@ -1373,6 +2043,10 @@
         "types": [
           {
             "type": "environment_name",
+            "named": true
+          },
+          {
+            "type": "identifier",
             "named": true
           }
         ]
@@ -1406,7 +2080,7 @@
     },
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "identifier",
@@ -1426,6 +2100,10 @@
       "types": [
         {
           "type": "alias_definition",
+          "named": true
+        },
+        {
+          "type": "alignment_command",
           "named": true
         },
         {
@@ -1510,6 +2188,10 @@
         },
         {
           "type": "number",
+          "named": true
+        },
+        {
+          "type": "proof_command",
           "named": true
         },
         {
@@ -1588,7 +2270,19 @@
             "named": true
           },
           {
+            "type": "infix",
+            "named": true
+          },
+          {
             "type": "letter",
+            "named": true
+          },
+          {
+            "type": "line_break",
+            "named": true
+          },
+          {
+            "type": "scripted_expression",
             "named": true
           },
           {
@@ -1606,11 +2300,11 @@
             "named": true
           },
           {
-            "type": "value_group",
+            "type": "delimiter",
             "named": true
           },
           {
-            "type": "value_text",
+            "type": "delimiter_group",
             "named": true
           }
         ]
@@ -1650,7 +2344,19 @@
             "named": true
           },
           {
+            "type": "infix",
+            "named": true
+          },
+          {
             "type": "letter",
+            "named": true
+          },
+          {
+            "type": "line_break",
+            "named": true
+          },
+          {
+            "type": "scripted_expression",
             "named": true
           },
           {
@@ -1664,7 +2370,7 @@
         "required": false,
         "types": [
           {
-            "type": "optional_argument",
+            "type": "value_option",
             "named": true
           }
         ]
@@ -1678,11 +2384,11 @@
             "named": true
           },
           {
-            "type": "value_group",
+            "type": "delimiter",
             "named": true
           },
           {
-            "type": "value_text",
+            "type": "delimiter_group",
             "named": true
           }
         ]
@@ -1759,6 +2465,10 @@
           "named": true
         },
         {
+          "type": "alignment_command",
+          "named": true
+        },
+        {
           "type": "arrow_definition",
           "named": true
         },
@@ -1787,15 +2497,15 @@
           "named": true
         },
         {
-          "type": "comment",
-          "named": true
-        },
-        {
           "type": "control_sequence",
           "named": true
         },
         {
           "type": "delimited_expression",
+          "named": true
+        },
+        {
+          "type": "digits",
           "named": true
         },
         {
@@ -1847,6 +2557,10 @@
           "named": true
         },
         {
+          "type": "proof_command",
+          "named": true
+        },
+        {
           "type": "radical",
           "named": true
         },
@@ -1856,6 +2570,10 @@
         },
         {
           "type": "relation",
+          "named": true
+        },
+        {
+          "type": "replacement_group",
           "named": true
         },
         {
@@ -1894,6 +2612,11 @@
     }
   },
   {
+    "type": "identifier",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "indexed_root",
     "named": true,
     "fields": {
@@ -1928,15 +2651,23 @@
             "named": true
           },
           {
-            "type": "fraction",
-            "named": true
-          },
-          {
             "type": "group",
             "named": true
           },
           {
+            "type": "infix",
+            "named": true
+          },
+          {
             "type": "letter",
+            "named": true
+          },
+          {
+            "type": "line_break",
+            "named": true
+          },
+          {
+            "type": "scripted_expression",
             "named": true
           },
           {
@@ -1962,6 +2693,10 @@
       "types": [
         {
           "type": "alias_definition",
+          "named": true
+        },
+        {
+          "type": "alignment_command",
           "named": true
         },
         {
@@ -2046,6 +2781,10 @@
         },
         {
           "type": "number",
+          "named": true
+        },
+        {
+          "type": "proof_command",
           "named": true
         },
         {
@@ -2099,6 +2838,16 @@
     "type": "infix",
     "named": true,
     "fields": {
+      "length": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "dimension",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
@@ -2115,11 +2864,11 @@
       "required": false,
       "types": [
         {
-          "type": "delimiter",
+          "type": "control_sequence",
           "named": true
         },
         {
-          "type": "dimension",
+          "type": "delimiter",
           "named": true
         }
       ]
@@ -2156,6 +2905,16 @@
             "named": false
           }
         ]
+      },
+      "separator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "command_name",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
@@ -2164,6 +2923,10 @@
       "types": [
         {
           "type": "alias_definition",
+          "named": true
+        },
+        {
+          "type": "alignment_command",
           "named": true
         },
         {
@@ -2248,6 +3011,10 @@
         },
         {
           "type": "number",
+          "named": true
+        },
+        {
+          "type": "proof_command",
           "named": true
         },
         {
@@ -2317,11 +3084,20 @@
       "required": true,
       "types": [
         {
+          "type": "control_sequence",
+          "named": true
+        },
+        {
           "type": "delimiter",
           "named": true
         }
       ]
     }
+  },
+  {
+    "type": "letter",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "limit_modifier",
@@ -2404,7 +3180,27 @@
         "required": true,
         "types": [
           {
+            "type": "comment",
+            "named": true
+          },
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "digits",
+            "named": true
+          },
+          {
+            "type": "letter",
+            "named": true
+          },
+          {
             "type": "replacement_group",
+            "named": true
+          },
+          {
+            "type": "symbol",
             "named": true
           }
         ]
@@ -2452,17 +3248,12 @@
     }
   },
   {
-    "type": "macro_name",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "matrix_command",
     "named": true,
     "fields": {
       "closing": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "}",
@@ -2482,7 +3273,7 @@
       },
       "opening": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "{",
@@ -2525,6 +3316,10 @@
       "multiple": false,
       "required": true,
       "types": [
+        {
+          "type": "control_sequence",
+          "named": true
+        },
         {
           "type": "delimiter",
           "named": true
@@ -2617,6 +3412,10 @@
           "named": true
         },
         {
+          "type": "alignment_command",
+          "named": true
+        },
+        {
           "type": "arrow_definition",
           "named": true
         },
@@ -2653,6 +3452,10 @@
           "named": true
         },
         {
+          "type": "dimension",
+          "named": true
+        },
+        {
           "type": "dimension_command",
           "named": true
         },
@@ -2685,6 +3488,10 @@
           "named": true
         },
         {
+          "type": "line_break",
+          "named": true
+        },
+        {
           "type": "macro_definition",
           "named": true
         },
@@ -2694,6 +3501,10 @@
         },
         {
           "type": "number",
+          "named": true
+        },
+        {
+          "type": "proof_command",
           "named": true
         },
         {
@@ -2744,6 +3555,42 @@
     }
   },
   {
+    "type": "padding_group",
+    "named": true,
+    "fields": {
+      "closing": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "}",
+            "named": false
+          }
+        ]
+      },
+      "opening": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "{",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "digits",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "parameter",
     "named": true,
     "fields": {},
@@ -2782,6 +3629,10 @@
         "required": false,
         "types": [
           {
+            "type": "comment",
+            "named": true
+          },
+          {
             "type": "control_sequence",
             "named": true
           },
@@ -2791,6 +3642,10 @@
           },
           {
             "type": "text",
+            "named": true
+          },
+          {
+            "type": "text_builtin",
             "named": true
           },
           {
@@ -2864,7 +3719,19 @@
             "named": true
           },
           {
+            "type": "infix",
+            "named": true
+          },
+          {
             "type": "letter",
+            "named": true
+          },
+          {
+            "type": "line_break",
+            "named": true
+          },
+          {
+            "type": "scripted_expression",
             "named": true
           },
           {
@@ -2913,40 +3780,6 @@
     "type": "relation",
     "named": true,
     "fields": {
-      "annotation": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "builtin",
-            "named": true
-          },
-          {
-            "type": "comment",
-            "named": true
-          },
-          {
-            "type": "control_sequence",
-            "named": true
-          },
-          {
-            "type": "digits",
-            "named": true
-          },
-          {
-            "type": "group",
-            "named": true
-          },
-          {
-            "type": "letter",
-            "named": true
-          },
-          {
-            "type": "symbol",
-            "named": true
-          }
-        ]
-      },
       "base": {
         "multiple": false,
         "required": true,
@@ -2972,7 +3805,19 @@
             "named": true
           },
           {
+            "type": "infix",
+            "named": true
+          },
+          {
             "type": "letter",
+            "named": true
+          },
+          {
+            "type": "line_break",
+            "named": true
+          },
+          {
+            "type": "scripted_expression",
             "named": true
           },
           {
@@ -3001,929 +3846,6 @@
           }
         ]
       }
-    }
-  },
-  {
-    "type": "replacement_group",
-    "named": true,
-    "fields": {
-      "closing": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "}",
-            "named": false
-          }
-        ]
-      },
-      "opening": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "{",
-            "named": false
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "control_sequence",
-          "named": true
-        },
-        {
-          "type": "digits",
-          "named": true
-        },
-        {
-          "type": "letter",
-          "named": true
-        },
-        {
-          "type": "parameter_reference",
-          "named": true
-        },
-        {
-          "type": "replacement_group",
-          "named": true
-        },
-        {
-          "type": "symbol",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "require_command",
-    "named": true,
-    "fields": {
-      "argument": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "control_sequence",
-            "named": true
-          },
-          {
-            "type": "value_group",
-            "named": true
-          },
-          {
-            "type": "value_text",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "command_name",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "right_delimiter",
-    "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "command_name",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "delimiter",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "row",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "cell",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "scripted_expression",
-    "named": true,
-    "fields": {
-      "base": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "alias_definition",
-            "named": true
-          },
-          {
-            "type": "arrow_definition",
-            "named": true
-          },
-          {
-            "type": "attribute_command",
-            "named": true
-          },
-          {
-            "type": "builtin",
-            "named": true
-          },
-          {
-            "type": "character_command",
-            "named": true
-          },
-          {
-            "type": "chemical_expression",
-            "named": true
-          },
-          {
-            "type": "column_definition",
-            "named": true
-          },
-          {
-            "type": "command",
-            "named": true
-          },
-          {
-            "type": "control_sequence",
-            "named": true
-          },
-          {
-            "type": "delimited_expression",
-            "named": true
-          },
-          {
-            "type": "dimension_command",
-            "named": true
-          },
-          {
-            "type": "environment",
-            "named": true
-          },
-          {
-            "type": "environment_definition",
-            "named": true
-          },
-          {
-            "type": "fraction",
-            "named": true
-          },
-          {
-            "type": "group",
-            "named": true
-          },
-          {
-            "type": "indexed_root",
-            "named": true
-          },
-          {
-            "type": "letter",
-            "named": true
-          },
-          {
-            "type": "macro_definition",
-            "named": true
-          },
-          {
-            "type": "matrix_command",
-            "named": true
-          },
-          {
-            "type": "number",
-            "named": true
-          },
-          {
-            "type": "radical",
-            "named": true
-          },
-          {
-            "type": "reference",
-            "named": true
-          },
-          {
-            "type": "relation",
-            "named": true
-          },
-          {
-            "type": "require_command",
-            "named": true
-          },
-          {
-            "type": "sized_delimiter",
-            "named": true
-          },
-          {
-            "type": "symbol",
-            "named": true
-          },
-          {
-            "type": "text_command",
-            "named": true
-          },
-          {
-            "type": "toggle",
-            "named": true
-          },
-          {
-            "type": "unknown_environment",
-            "named": true
-          },
-          {
-            "type": "verbatim",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "limit_modifier",
-          "named": true
-        },
-        {
-          "type": "primes",
-          "named": true
-        },
-        {
-          "type": "subscript",
-          "named": true
-        },
-        {
-          "type": "superscript",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "sized_delimiter",
-    "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "command_name",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "delimiter",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "subscript",
-    "named": true,
-    "fields": {
-      "argument": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "alias_definition",
-            "named": true
-          },
-          {
-            "type": "arrow_definition",
-            "named": true
-          },
-          {
-            "type": "attribute_command",
-            "named": true
-          },
-          {
-            "type": "builtin",
-            "named": true
-          },
-          {
-            "type": "character_command",
-            "named": true
-          },
-          {
-            "type": "chemical_expression",
-            "named": true
-          },
-          {
-            "type": "column_definition",
-            "named": true
-          },
-          {
-            "type": "command",
-            "named": true
-          },
-          {
-            "type": "control_sequence",
-            "named": true
-          },
-          {
-            "type": "delimited_expression",
-            "named": true
-          },
-          {
-            "type": "digits",
-            "named": true
-          },
-          {
-            "type": "dimension_command",
-            "named": true
-          },
-          {
-            "type": "environment",
-            "named": true
-          },
-          {
-            "type": "environment_definition",
-            "named": true
-          },
-          {
-            "type": "fraction",
-            "named": true
-          },
-          {
-            "type": "group",
-            "named": true
-          },
-          {
-            "type": "indexed_root",
-            "named": true
-          },
-          {
-            "type": "letter",
-            "named": true
-          },
-          {
-            "type": "macro_definition",
-            "named": true
-          },
-          {
-            "type": "matrix_command",
-            "named": true
-          },
-          {
-            "type": "radical",
-            "named": true
-          },
-          {
-            "type": "reference",
-            "named": true
-          },
-          {
-            "type": "relation",
-            "named": true
-          },
-          {
-            "type": "require_command",
-            "named": true
-          },
-          {
-            "type": "sized_delimiter",
-            "named": true
-          },
-          {
-            "type": "symbol",
-            "named": true
-          },
-          {
-            "type": "text_command",
-            "named": true
-          },
-          {
-            "type": "toggle",
-            "named": true
-          },
-          {
-            "type": "unknown_environment",
-            "named": true
-          },
-          {
-            "type": "verbatim",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "superscript",
-    "named": true,
-    "fields": {
-      "argument": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "alias_definition",
-            "named": true
-          },
-          {
-            "type": "arrow_definition",
-            "named": true
-          },
-          {
-            "type": "attribute_command",
-            "named": true
-          },
-          {
-            "type": "builtin",
-            "named": true
-          },
-          {
-            "type": "character_command",
-            "named": true
-          },
-          {
-            "type": "chemical_expression",
-            "named": true
-          },
-          {
-            "type": "column_definition",
-            "named": true
-          },
-          {
-            "type": "command",
-            "named": true
-          },
-          {
-            "type": "control_sequence",
-            "named": true
-          },
-          {
-            "type": "delimited_expression",
-            "named": true
-          },
-          {
-            "type": "digits",
-            "named": true
-          },
-          {
-            "type": "dimension_command",
-            "named": true
-          },
-          {
-            "type": "environment",
-            "named": true
-          },
-          {
-            "type": "environment_definition",
-            "named": true
-          },
-          {
-            "type": "fraction",
-            "named": true
-          },
-          {
-            "type": "group",
-            "named": true
-          },
-          {
-            "type": "indexed_root",
-            "named": true
-          },
-          {
-            "type": "letter",
-            "named": true
-          },
-          {
-            "type": "macro_definition",
-            "named": true
-          },
-          {
-            "type": "matrix_command",
-            "named": true
-          },
-          {
-            "type": "radical",
-            "named": true
-          },
-          {
-            "type": "reference",
-            "named": true
-          },
-          {
-            "type": "relation",
-            "named": true
-          },
-          {
-            "type": "require_command",
-            "named": true
-          },
-          {
-            "type": "sized_delimiter",
-            "named": true
-          },
-          {
-            "type": "symbol",
-            "named": true
-          },
-          {
-            "type": "text_command",
-            "named": true
-          },
-          {
-            "type": "toggle",
-            "named": true
-          },
-          {
-            "type": "unknown_environment",
-            "named": true
-          },
-          {
-            "type": "verbatim",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "symbol",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "text_attribute",
-    "named": true,
-    "fields": {
-      "argument": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "control_sequence",
-            "named": true
-          },
-          {
-            "type": "text",
-            "named": true
-          },
-          {
-            "type": "text_group",
-            "named": true
-          }
-        ]
-      },
-      "color": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "control_sequence",
-            "named": true
-          },
-          {
-            "type": "value_group",
-            "named": true
-          },
-          {
-            "type": "value_text",
-            "named": true
-          }
-        ]
-      },
-      "frame": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "control_sequence",
-            "named": true
-          },
-          {
-            "type": "value_group",
-            "named": true
-          },
-          {
-            "type": "value_text",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "command_name",
-            "named": true
-          }
-        ]
-      },
-      "option": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "value_option",
-            "named": true
-          }
-        ]
-      },
-      "value": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "control_sequence",
-            "named": true
-          },
-          {
-            "type": "value_group",
-            "named": true
-          },
-          {
-            "type": "value_text",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "text_builtin",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "text_command",
-    "named": true,
-    "fields": {
-      "argument": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "control_sequence",
-            "named": true
-          },
-          {
-            "type": "text",
-            "named": true
-          },
-          {
-            "type": "text_group",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "command_name",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "value_option",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "text_group",
-    "named": true,
-    "fields": {
-      "closing": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "}",
-            "named": false
-          }
-        ]
-      },
-      "opening": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "{",
-            "named": false
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "character_command",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "control_sequence",
-          "named": true
-        },
-        {
-          "type": "dimension_command",
-          "named": true
-        },
-        {
-          "type": "inline_math",
-          "named": true
-        },
-        {
-          "type": "reference",
-          "named": true
-        },
-        {
-          "type": "text",
-          "named": true
-        },
-        {
-          "type": "text_attribute",
-          "named": true
-        },
-        {
-          "type": "text_builtin",
-          "named": true
-        },
-        {
-          "type": "text_group",
-          "named": true
-        },
-        {
-          "type": "text_style",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "text_style",
-    "named": true,
-    "fields": {
-      "argument": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "control_sequence",
-            "named": true
-          },
-          {
-            "type": "text",
-            "named": true
-          },
-          {
-            "type": "text_group",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "command_name",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "toggle",
-    "named": true,
-    "fields": {
-      "argument": {
-        "multiple": true,
-        "required": true,
-        "types": [
-          {
-            "type": "group",
-            "named": true
-          }
-        ]
-      },
-      "end": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "command_name",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "command_name",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "unknown_environment",
-    "named": true,
-    "fields": {
-      "begin": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "command_name",
-            "named": true
-          }
-        ]
-      },
-      "closing": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "environment_name",
-            "named": true
-          }
-        ]
-      },
-      "end": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "command_name",
-            "named": true
-          }
-        ]
-      },
-      "opening": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "environment_name",
-            "named": true
-          }
-        ]
-      }
     },
     "children": {
       "multiple": true,
@@ -3931,6 +3853,10 @@
       "types": [
         {
           "type": "alias_definition",
+          "named": true
+        },
+        {
+          "type": "alignment_command",
           "named": true
         },
         {
@@ -4015,6 +3941,1143 @@
         },
         {
           "type": "number",
+          "named": true
+        },
+        {
+          "type": "proof_command",
+          "named": true
+        },
+        {
+          "type": "radical",
+          "named": true
+        },
+        {
+          "type": "reference",
+          "named": true
+        },
+        {
+          "type": "relation",
+          "named": true
+        },
+        {
+          "type": "require_command",
+          "named": true
+        },
+        {
+          "type": "scripted_expression",
+          "named": true
+        },
+        {
+          "type": "sized_delimiter",
+          "named": true
+        },
+        {
+          "type": "symbol",
+          "named": true
+        },
+        {
+          "type": "text_command",
+          "named": true
+        },
+        {
+          "type": "toggle",
+          "named": true
+        },
+        {
+          "type": "unknown_environment",
+          "named": true
+        },
+        {
+          "type": "verbatim",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "replacement_group",
+    "named": true,
+    "fields": {
+      "closing": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "}",
+            "named": false
+          }
+        ]
+      },
+      "opening": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "{",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "control_sequence",
+          "named": true
+        },
+        {
+          "type": "digits",
+          "named": true
+        },
+        {
+          "type": "letter",
+          "named": true
+        },
+        {
+          "type": "parameter_reference",
+          "named": true
+        },
+        {
+          "type": "replacement_group",
+          "named": true
+        },
+        {
+          "type": "symbol",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "require_command",
+    "named": true,
+    "fields": {
+      "argument": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "value_group",
+            "named": true
+          },
+          {
+            "type": "value_text",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "command_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "right_delimiter",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "command_name",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "control_sequence",
+          "named": true
+        },
+        {
+          "type": "delimiter",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "row",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "arrow",
+          "named": true
+        },
+        {
+          "type": "cell",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "scripted_expression",
+    "named": true,
+    "fields": {
+      "base": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "attribute_command",
+            "named": true
+          },
+          {
+            "type": "builtin",
+            "named": true
+          },
+          {
+            "type": "character_command",
+            "named": true
+          },
+          {
+            "type": "chemical_expression",
+            "named": true
+          },
+          {
+            "type": "command",
+            "named": true
+          },
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "delimited_expression",
+            "named": true
+          },
+          {
+            "type": "dimension_command",
+            "named": true
+          },
+          {
+            "type": "environment",
+            "named": true
+          },
+          {
+            "type": "fraction",
+            "named": true
+          },
+          {
+            "type": "group",
+            "named": true
+          },
+          {
+            "type": "indexed_root",
+            "named": true
+          },
+          {
+            "type": "letter",
+            "named": true
+          },
+          {
+            "type": "line_break",
+            "named": true
+          },
+          {
+            "type": "matrix_command",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "radical",
+            "named": true
+          },
+          {
+            "type": "reference",
+            "named": true
+          },
+          {
+            "type": "relation",
+            "named": true
+          },
+          {
+            "type": "sized_delimiter",
+            "named": true
+          },
+          {
+            "type": "symbol",
+            "named": true
+          },
+          {
+            "type": "text_command",
+            "named": true
+          },
+          {
+            "type": "toggle",
+            "named": true
+          },
+          {
+            "type": "unknown_environment",
+            "named": true
+          },
+          {
+            "type": "verbatim",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "limit_modifier",
+          "named": true
+        },
+        {
+          "type": "primes",
+          "named": true
+        },
+        {
+          "type": "subscript",
+          "named": true
+        },
+        {
+          "type": "superscript",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "sized_delimiter",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "command_name",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "control_sequence",
+          "named": true
+        },
+        {
+          "type": "delimiter",
+          "named": true
+        },
+        {
+          "type": "delimiter_group",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "subscript",
+    "named": true,
+    "fields": {
+      "argument": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "attribute_command",
+            "named": true
+          },
+          {
+            "type": "builtin",
+            "named": true
+          },
+          {
+            "type": "character_command",
+            "named": true
+          },
+          {
+            "type": "chemical_expression",
+            "named": true
+          },
+          {
+            "type": "command",
+            "named": true
+          },
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "delimited_expression",
+            "named": true
+          },
+          {
+            "type": "digits",
+            "named": true
+          },
+          {
+            "type": "dimension_command",
+            "named": true
+          },
+          {
+            "type": "fraction",
+            "named": true
+          },
+          {
+            "type": "group",
+            "named": true
+          },
+          {
+            "type": "indexed_root",
+            "named": true
+          },
+          {
+            "type": "letter",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "radical",
+            "named": true
+          },
+          {
+            "type": "reference",
+            "named": true
+          },
+          {
+            "type": "relation",
+            "named": true
+          },
+          {
+            "type": "sized_delimiter",
+            "named": true
+          },
+          {
+            "type": "symbol",
+            "named": true
+          },
+          {
+            "type": "text_command",
+            "named": true
+          },
+          {
+            "type": "toggle",
+            "named": true
+          },
+          {
+            "type": "verbatim",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "builtin",
+          "named": true
+        },
+        {
+          "type": "comment",
+          "named": true
+        },
+        {
+          "type": "dimension_command",
+          "named": true
+        },
+        {
+          "type": "reference",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "superscript",
+    "named": true,
+    "fields": {
+      "argument": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "attribute_command",
+            "named": true
+          },
+          {
+            "type": "builtin",
+            "named": true
+          },
+          {
+            "type": "character_command",
+            "named": true
+          },
+          {
+            "type": "chemical_expression",
+            "named": true
+          },
+          {
+            "type": "command",
+            "named": true
+          },
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "delimited_expression",
+            "named": true
+          },
+          {
+            "type": "digits",
+            "named": true
+          },
+          {
+            "type": "dimension_command",
+            "named": true
+          },
+          {
+            "type": "fraction",
+            "named": true
+          },
+          {
+            "type": "group",
+            "named": true
+          },
+          {
+            "type": "indexed_root",
+            "named": true
+          },
+          {
+            "type": "letter",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "radical",
+            "named": true
+          },
+          {
+            "type": "reference",
+            "named": true
+          },
+          {
+            "type": "relation",
+            "named": true
+          },
+          {
+            "type": "sized_delimiter",
+            "named": true
+          },
+          {
+            "type": "symbol",
+            "named": true
+          },
+          {
+            "type": "text_command",
+            "named": true
+          },
+          {
+            "type": "toggle",
+            "named": true
+          },
+          {
+            "type": "verbatim",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "builtin",
+          "named": true
+        },
+        {
+          "type": "comment",
+          "named": true
+        },
+        {
+          "type": "dimension_command",
+          "named": true
+        },
+        {
+          "type": "reference",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "symbol",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "text_attribute",
+    "named": true,
+    "fields": {
+      "argument": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "comment",
+            "named": true
+          },
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "text",
+            "named": true
+          },
+          {
+            "type": "text_builtin",
+            "named": true
+          },
+          {
+            "type": "text_group",
+            "named": true
+          }
+        ]
+      },
+      "color": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "value_group",
+            "named": true
+          },
+          {
+            "type": "value_text",
+            "named": true
+          }
+        ]
+      },
+      "frame": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "value_group",
+            "named": true
+          },
+          {
+            "type": "value_text",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "command_name",
+            "named": true
+          }
+        ]
+      },
+      "option": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "value_option",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "value_group",
+            "named": true
+          },
+          {
+            "type": "value_text",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "value_group",
+            "named": true
+          },
+          {
+            "type": "value_text",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "text_builtin",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "text_command",
+    "named": true,
+    "fields": {
+      "argument": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "comment",
+            "named": true
+          },
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "text",
+            "named": true
+          },
+          {
+            "type": "text_builtin",
+            "named": true
+          },
+          {
+            "type": "text_group",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "command_name",
+            "named": true
+          }
+        ]
+      },
+      "option": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "value_option",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "text_group",
+    "named": true,
+    "fields": {
+      "closing": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "}",
+            "named": false
+          }
+        ]
+      },
+      "opening": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "{",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "character_command",
+          "named": true
+        },
+        {
+          "type": "control_sequence",
+          "named": true
+        },
+        {
+          "type": "dimension_command",
+          "named": true
+        },
+        {
+          "type": "inline_math",
+          "named": true
+        },
+        {
+          "type": "reference",
+          "named": true
+        },
+        {
+          "type": "text",
+          "named": true
+        },
+        {
+          "type": "text_attribute",
+          "named": true
+        },
+        {
+          "type": "text_builtin",
+          "named": true
+        },
+        {
+          "type": "text_group",
+          "named": true
+        },
+        {
+          "type": "text_style",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "text_style",
+    "named": true,
+    "fields": {
+      "argument": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "comment",
+            "named": true
+          },
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "text",
+            "named": true
+          },
+          {
+            "type": "text_builtin",
+            "named": true
+          },
+          {
+            "type": "text_group",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "command_name",
+            "named": true
+          }
+        ]
+      },
+      "option": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "value_option",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "toggle",
+    "named": true,
+    "fields": {
+      "argument": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "builtin",
+            "named": true
+          },
+          {
+            "type": "comment",
+            "named": true
+          },
+          {
+            "type": "control_sequence",
+            "named": true
+          },
+          {
+            "type": "digits",
+            "named": true
+          },
+          {
+            "type": "group",
+            "named": true
+          },
+          {
+            "type": "infix",
+            "named": true
+          },
+          {
+            "type": "letter",
+            "named": true
+          },
+          {
+            "type": "line_break",
+            "named": true
+          },
+          {
+            "type": "scripted_expression",
+            "named": true
+          },
+          {
+            "type": "symbol",
+            "named": true
+          }
+        ]
+      },
+      "end": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "command_name",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "command_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "unknown_environment",
+    "named": true,
+    "fields": {
+      "begin": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "command_name",
+            "named": true
+          }
+        ]
+      },
+      "closing": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "environment_name",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "end": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "command_name",
+            "named": true
+          }
+        ]
+      },
+      "opening": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "environment_name",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "alias_definition",
+          "named": true
+        },
+        {
+          "type": "alignment_command",
+          "named": true
+        },
+        {
+          "type": "arrow_definition",
+          "named": true
+        },
+        {
+          "type": "attribute_command",
+          "named": true
+        },
+        {
+          "type": "builtin",
+          "named": true
+        },
+        {
+          "type": "character_command",
+          "named": true
+        },
+        {
+          "type": "chemical_expression",
+          "named": true
+        },
+        {
+          "type": "column_definition",
+          "named": true
+        },
+        {
+          "type": "command",
+          "named": true
+        },
+        {
+          "type": "control_sequence",
+          "named": true
+        },
+        {
+          "type": "delimited_expression",
+          "named": true
+        },
+        {
+          "type": "dimension_command",
+          "named": true
+        },
+        {
+          "type": "environment",
+          "named": true
+        },
+        {
+          "type": "environment_definition",
+          "named": true
+        },
+        {
+          "type": "fraction",
+          "named": true
+        },
+        {
+          "type": "group",
+          "named": true
+        },
+        {
+          "type": "indexed_root",
+          "named": true
+        },
+        {
+          "type": "infix",
+          "named": true
+        },
+        {
+          "type": "letter",
+          "named": true
+        },
+        {
+          "type": "line_break",
+          "named": true
+        },
+        {
+          "type": "macro_definition",
+          "named": true
+        },
+        {
+          "type": "matrix_command",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "proof_command",
           "named": true
         },
         {
@@ -4243,15 +5306,39 @@
     "named": false
   },
   {
+    "type": "0X",
+    "named": false
+  },
+  {
+    "type": "0x",
+    "named": false
+  },
+  {
+    "type": "<",
+    "named": false
+  },
+  {
     "type": "=",
     "named": false
   },
   {
-    "type": "[",
+    "type": ">",
     "named": false
   },
   {
-    "type": "\\",
+    "type": "@",
+    "named": false
+  },
+  {
+    "type": "A",
+    "named": false
+  },
+  {
+    "type": "V",
+    "named": false
+  },
+  {
+    "type": "[",
     "named": false
   },
   {
@@ -4279,6 +5366,10 @@
     "named": false
   },
   {
+    "type": "character",
+    "named": true
+  },
+  {
     "type": "command_name",
     "named": true
   },
@@ -4295,11 +5386,7 @@
     "named": true
   },
   {
-    "type": "identifier",
-    "named": true
-  },
-  {
-    "type": "letter",
+    "type": "macro_name",
     "named": true
   },
   {
@@ -4331,7 +5418,15 @@
     "named": true
   },
   {
+    "type": "x",
+    "named": false
+  },
+  {
     "type": "{",
+    "named": false
+  },
+  {
+    "type": "|",
     "named": false
   },
   {

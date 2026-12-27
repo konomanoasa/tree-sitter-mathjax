@@ -9,7 +9,24 @@
   "-"
   "\""
   "'"
+  "x"
+  "0x"
+  "0X"
+] @operator
+
+[
   "`"
+  (character)
+] @character
+
+[
+  "@"
+  "<"
+  ">"
+  "A"
+  "V"
+  "|"
+  "."
 ] @operator
 
 (environment_identifier) @type.builtin
@@ -17,6 +34,7 @@
 [
   (row_separator)
   "&"
+  ","
 ] @punctuation.delimiter
 
 (text_builtin) @function.builtin

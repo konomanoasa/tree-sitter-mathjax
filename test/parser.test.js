@@ -1,6 +1,363 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkHistory } from "./support/parser.js";
+import { checkHistory, createParser } from "./support/parser.js";
+
+const conditions = [
+  {
+    name: "An unbraced command argument must be complete in one token",
+    accepted: [
+      "\\hat\\of",
+      "\\hat~",
+      "\\hat%",
+      "\\sqrt\\frac12",
+      "\\hat{\\frac12}",
+    ],
+    rejected: [
+      "\\hat",
+      "\\hat\\frac12",
+      "\\sqrt\\dfrac12",
+      "\\hat\\cr",
+      "\\hat\\hline",
+      "\\hat\\hfil",
+      "\\hat\\above",
+      "\\hat&",
+    ],
+  },
+  {
+    name: "Each part of a body takes at most one infix",
+    accepted: [
+      "{a\\over b}\\over c",
+      "\\hat{a\\over b\\newline c\\over d}",
+      "\\matrix{a\\over b&c\\over d}",
+      "\\sqrt[a\\over b]{c}\\over d",
+      "\\Set{a\\over b|c\\over d}",
+      "\\over",
+    ],
+    rejected: [
+      "a\\over b\\atop c",
+      "a\\over{b\\\\c}\\over d",
+      "\\left(a\\over b\\over c\\right)",
+      "\\Set{a|b\\over c|d\\over e}",
+      "\\text{$a\\over b\\over c$}",
+    ],
+  },
+  {
+    name: "Primes come before a superscript and each script occurs once",
+    accepted: ["x'^2", "x_a'^2", "'^2", "x' '", "x’’", "{x^2}'", "x^a_b"],
+    rejected: ["x^2'", "x'_a'", "x_a_b", "x^", "x^_2", "x^'"],
+  },
+  {
+    name: "Only annotations stand between a script mark and its argument",
+    accepted: ["x^\\nonumber2", "x_\\label{a}{b}", "x^\\fCenter2"],
+    rejected: ["x^\\bf2", "x^\\limits2", "x^\\label{a}", "x^\\large2"],
+  },
+  {
+    name: "A delimiter is a known delimiter or an undefined control sequence",
+    accepted: [
+      "\\left<x\\right\\rangle",
+      "\\left.x\\right\\foo",
+      "\\big\\foo",
+      "\\big{\\lbrace}",
+    ],
+    rejected: [
+      "\\left\\alpha x\\right)",
+      "\\left\\gtrdot x\\right)",
+      "\\left+x\\right)",
+      "\\left\\surd x\\right)",
+      "\\left\\\\x\\right)",
+      "\\big{}",
+      "\\big{{(}}",
+      "\\left%\n(x\\right)",
+    ],
+  },
+  {
+    name: "An option bracket must close",
+    accepted: [
+      "\\sqrt[]{x}",
+      "\\sqrt{[}",
+      "\\sqrt[{]}]{x}",
+      "\\begin{aligned}[x\\end{aligned}",
+    ],
+    rejected: [
+      "\\sqrt[",
+      "\\sqrt[3",
+      "\\sqrt[3}",
+      "\\begin{array}[x\\end{array}",
+      "\\begin{matrix}x\\\\[\\end{matrix}",
+    ],
+  },
+  {
+    name: "Raw values take a group, one token or a percent sign",
+    accepted: [
+      "\\label\\alpha",
+      "\\label%a",
+      "\\color\\foo x",
+      "\\ref{a{b}c}",
+      "\\ref{a%b}",
+      "\\cancel[red]{x}",
+    ],
+    rejected: ["\\label", "\\label}", "\\label{a", "\\ref{a}b}", "\\color{red"],
+  },
+  {
+    name: "Text rejects the operators and commands of math",
+    accepted: [
+      "\\text{a\\_b~c}",
+      "\\text%a",
+      "\\text{\\foo}",
+      "\\text{\\'{}}",
+      "\\hbox{$a_b$}",
+    ],
+    rejected: [
+      "\\text{a_b}",
+      "\\text{a^b}",
+      "\\text{a&b}",
+      "\\text{#}",
+      "\\text{\\frac12}",
+      "\\text{a\\newline b}",
+      "\\text{\\'}",
+      "\\text{\\emph}",
+      "\\text{$a}",
+    ],
+  },
+  {
+    name: "A root and a stacked relation need their middle command",
+    accepted: [
+      "\\root{a\\of b}\\of c",
+      "\\root \\left(a% \\of b\n\\right) \\of c",
+      "\\root\\of x",
+      "\\buildrel\\over x",
+      "\\buildrel a\\over ''",
+      "\\buildrel a% \\overline \\over b",
+    ],
+    rejected: [
+      "\\root a",
+      "\\root a\\of",
+      "\\buildrel a",
+      "\\buildrel a\\over",
+    ],
+  },
+  {
+    name: "Braces in literal tokens pair with braces in root comments",
+    accepted: [
+      "\\root \\char`{a% \\of} \\of b",
+      "\\root \\let\\x={a% \\of} \\of b",
+      "\\root a%{\n\\def\\x}{} % \\of b",
+      "\\root a%{\n\\def\\x\\{y} % \\of b",
+      "\\root {\\verb!}!%{\n} % \\of b",
+    ],
+    rejected: [
+      "\\root \\char`\\{a% \\of} \\of b",
+      "\\root \\let\\x={a% \\of b",
+      "\\root \\verb!}!%{ \\of b",
+      "\\root \\verb!}{!{} % \\of b",
+    ],
+  },
+  {
+    name: "A toggle ends at its marker and may be empty",
+    accepted: ["\\toggle\\endtoggle", "\\toggle{a}b\\endtoggle", "\\endtoggle"],
+    rejected: ["\\toggle{a}", "\\toggle a\\frac12\\endtoggle"],
+  },
+  {
+    name: "Rules need a cell without preceding elements",
+    accepted: [
+      "\\matrix{\\hline a}",
+      "\\matrix{a&\\hline b}",
+      "\\matrix{\\bf\\hline a}",
+      "\\matrix{\\hline\\hline}",
+      "\\matrix{\\hfil a\\hfil}",
+    ],
+    rejected: ["\\matrix{a\\hline}", "\\matrix{\\large\\hline a}", "\\hline"],
+  },
+  {
+    name: "Only rows accept an unspaced skip and the control word for a line break",
+    accepted: [
+      "a\\\\b",
+      "\\matrix{a\\cr b}",
+      "\\matrix{a\\\\[1em]b}",
+      "\\matrix{a\\\\ [b]}",
+      "\\matrix{a\\cr[b]}",
+    ],
+    rejected: [
+      "a\\cr b",
+      "{a\\cr b}",
+      "\\matrix{a\\\\[b]}",
+      "\\matrix{{a\\cr b}}",
+    ],
+  },
+  {
+    name: "The second cell of a case distinction is text and ends the row",
+    accepted: [
+      "\\cases{a&b $x^2$}",
+      "\\cases{a&\\text{b}}",
+      "\\cases{&}",
+      "\\cases{a&b\\cr c&d\\\\}",
+    ],
+    rejected: [
+      "\\cases{a&b^2}",
+      "\\cases{a&\\alpha}",
+      "\\cases{a&b&c}",
+      "\\cases{a&b%c&d\n}",
+    ],
+  },
+  {
+    name: "An arrow repeats its mark three times",
+    accepted: [
+      "\\begin{CD}A@>>>B\\end{CD}",
+      "\\begin{CD}A@ <{<}<<B\\end{CD}",
+      "\\begin{CD}@.5\\end{CD}",
+      "\\begin{CD}@\u3000V\u3000a V V\\end{CD}",
+      "\\begin{CD}@A a%A\nA A\\end{CD}",
+    ],
+    rejected: [
+      "\\begin{CD}A@>a>B\\end{CD}",
+      "\\begin{CD}A@V{V}V\\end{CD}",
+      "\\begin{CD}@>a&>>\\end{CD}",
+    ],
+  },
+  {
+    name: "An environment name is a token or a balanced group without backslashes",
+    accepted: [
+      "\\begin a x\\end a",
+      "\\begin{}x\\end{}",
+      "\\begin{a{b}%}x\\end{a{b}%}",
+      "\\newenvironment{a b}{(}{)}\\begin{a b}x\\end{a b}",
+    ],
+    rejected: [
+      "\\begin{a\\b}x\\end{a\\b}",
+      "\\begin{matrix}x\\end{pmatrix}",
+      "\\begin{matrix}x\\end{foo}",
+      "\\begin{foo}x",
+    ],
+  },
+  {
+    name: "A definition needs a name, integer counts and a replacement",
+    accepted: [
+      "\\newcommand*\\f{x}",
+      "\\newcommand{f}{x}",
+      "\\newcommand\\f[2][a]{#1#2}",
+      "\\def\\f#1.#2{x}",
+      "\\let\\f= a",
+      "\\let\\f=",
+      "\\let\\f}",
+      "\\newenvironment{e}[1][a]{#1}{}",
+      "\\DeclareMathOperator*\\f{a}",
+    ],
+    rejected: [
+      "\\newcommand\\f",
+      "\\newcommand\\f[a]{x}",
+      "\\newcommand\\f[2",
+      "\\def\\f",
+      "\\def f{x}",
+      "\\def\\f#a{x}",
+      "\\def\\f#\u30001{x}",
+      "\\newenvironment{e}{(}",
+      "\\newcommand{\\f\\g}{x}",
+    ],
+  },
+  {
+    name: "An arrow definition needs two paddings and a code",
+    accepted: [
+      "\\Newextarrow\\a{5,10}{0x21D4}",
+      "\\Newextarrow{\\a}{5,10}{8660}",
+      "\\Newextarrow{\\a}{5,10}8",
+    ],
+    rejected: [
+      "\\Newextarrow{\\a}{5}{8660}",
+      "\\Newextarrow{\\a}{5,10}{x21D4}",
+      "\\Newextarrow{\\a}{5, 10}{8660}",
+      "\\Newextarrow{\\a}{5,10}",
+    ],
+  },
+  {
+    name: "A dimension is a decimal number with a known unit",
+    accepted: [
+      "\\kern1em",
+      "\\kern+.5em",
+      "\\kern-,5em",
+      "\\kern 1.em",
+      "\\kern{ 1 em }",
+      "\\kern1mux",
+      "\\kern1 em",
+      "\\kern\u30001\u3000em",
+    ],
+    rejected: [
+      "\\kern1",
+      "\\kern1foo",
+      "\\kern--1em",
+      "\\kern.em",
+      "\\kern{1em",
+      "\\kern\\foo",
+      "\\kern+ 1em",
+      "\\kern+\u30001em",
+      "\\kern1. 5em",
+      "\\kern%\n1em",
+    ],
+  },
+  {
+    name: "A character code follows its base",
+    accepted: [
+      "\\char65",
+      "\\char'101",
+      '\\char"41',
+      "\\char`a",
+      "\\char`\\ ",
+      "\\unicode{x41}",
+      "\\unicode{0x41}",
+      "\\unicode[.5,0.1]{65}",
+      "\\unicode3",
+      "\\U{1F600}",
+    ],
+    rejected: [
+      "\\char",
+      '\\char"g',
+      "\\char'8",
+      '\\char"\u300041',
+      "\\char`",
+      "\\char`\n",
+      "\\char`\\ab",
+      "\\unicode{g}",
+      "\\unicode{x}",
+      "\\unicode{ x41 y}",
+      "\\U{41g}",
+      "\\U{1234567}",
+    ],
+  },
+  {
+    name: "A sequent keeps its center mark between dollar signs",
+    accepted: ["\\Axiom$a\\fCenter b$", "\\UnaryInf$\\fCenter$"],
+    rejected: ["\\Axiom$a$", "\\Axiom{a\\fCenter b}", "\\Axiom$a\\fCenter b"],
+  },
+  {
+    name: "A box takes the next item",
+    accepted: [
+      "\\raise1em x",
+      "\\raise1em\\bf x",
+      "\\raise1em^2",
+      "\\raise1em\\displaystyle",
+      "\\braket x",
+      "\\braket\\bf\\over x",
+      "\\braket{a|b}",
+      "\\Braket{a|b|c}",
+    ],
+    rejected: [
+      "\\raise1em",
+      "\\raise x",
+      "\\raise1em}",
+      "\\braket",
+      "\\braket\\bf",
+    ],
+  },
+];
+
+for (const { name, accepted, rejected } of conditions) {
+  test(name, () => {
+    const parser = createParser();
+    for (const source of accepted)
+      assert.equal(parser.parse(source).rootNode.hasError, false, source);
+    for (const source of rejected)
+      assert.equal(parser.parse(source).rootNode.hasError, true, source);
+  });
+}
 
 test("Editing the fraction name changes argument ownership and a missing argument can be restored", () => {
   const root = checkHistory("\\frac{a}{b}", [
