@@ -1,0 +1,41 @@
+==================
+Empty input has no elements
+==================
+
+---
+
+(formula)
+
+==================
+Letters remain separate
+==================
+
+xy
+
+---
+
+(formula
+  (letter)
+  (letter))
+
+==================
+Nested groups preserve their delimiters
+==================
+
+{x{}}
+
+---
+
+(formula
+  (group
+    (letter)
+    (group)))
+
+==================
+Missing closing brace
+:error
+==================
+
+{x
+
+---

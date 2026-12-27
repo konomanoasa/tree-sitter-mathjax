@@ -1,0 +1,81 @@
+==================
+Control words use the longest run of letters
+==================
+
+\alpha x\alphax
+
+---
+
+(formula
+  (builtin)
+  (letter)
+  (control_sequence))
+
+==================
+Unknown commands do not own following groups
+==================
+
+\foo{a}{b}
+
+---
+
+(formula
+  (control_sequence)
+  (group (letter))
+  (group (letter)))
+
+==================
+Escaped braces and percent signs do not open groups or comments
+==================
+
+\{x\}\%%  text
+y%
+
+---
+
+(formula
+  (builtin)
+  (letter)
+  (builtin)
+  (builtin)
+  (comment (comment_text))
+  (letter)
+  (comment))
+
+==================
+Decimal and thousands separators require adjacent digits
+==================
+
+1{,}200.5 .3 12. 1{,}23
+
+---
+
+(formula
+  (number (digits) (digits) (digits))
+  (number (digits))
+  (number (digits))
+  (number (digits))
+  (group (symbol))
+  (number (digits)))
+
+==================
+An unmatched closing group is rejected
+:error
+==================
+
+x}
+
+---
+
+==================
+Decimal point separates adjacent runs of digits
+:cst
+==================
+12.5
+---
+
+0:0 - 0:4   formula
+0:0 - 0:4     number
+0:0 - 0:2       digits `12`
+0:2 - 0:3       "."
+0:3 - 0:4       digits `5`

@@ -1,0 +1,110 @@
+==================
+A closing square bracket can be the base of a script
+==================
+
+a[0]^2
+
+---
+
+(formula
+  (letter)
+  (symbol)
+  (number (digits))
+  (scripted_expression base: (symbol) (superscript argument: (digits))))
+
+==================
+Only one infix fraction is allowed at each depth
+:error
+==================
+
+a\over b\over c
+
+---
+
+==================
+A cell may start with a script
+==================
+
+\matrix{^2&x}
+
+---
+
+(formula
+  (matrix_command
+    name: (command_name)
+    (row
+      (cell (scripted_expression (superscript argument: (digits))))
+      (cell (letter)))))
+
+==================
+A comment inside the numerator ends at the argument boundary
+==================
+
+\frac{a% b}{c}
+
+---
+
+(formula
+  (fraction
+    name: (command_name)
+    numerator: (group (letter) (comment (comment_text)))
+    denominator: (group (letter))))
+
+==================
+A percent sign by itself fills an unbraced argument
+==================
+
+\frac%ab
+
+---
+
+(formula
+  (fraction name: (command_name) numerator: (comment) denominator: (letter))
+  (letter))
+
+==================
+An ordinary group does not end a comment
+:error
+==================
+
+{a% b}c
+
+---
+
+==================
+Nonparameter hash remains a literal in a definition
+==================
+
+\def\a{#x}
+
+---
+
+(formula
+  (macro_definition
+    name: (command_name)
+    target: (macro_name)
+    replacement: (replacement_group (symbol) (letter))))
+
+==================
+Math commands need a mode switch inside text
+:error
+==================
+
+\text{\alpha}
+
+---
+
+==================
+Text styles and unknown commands coexist in text
+==================
+
+\text{\textbf{a}\foo}
+
+---
+
+(formula
+  (text_command
+    name: (command_name)
+    argument: (text_group
+      (text_style name: (command_name) argument: (text_group (text)))
+      (control_sequence))))

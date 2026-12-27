@@ -1,0 +1,137 @@
+==================
+Fraction groups own their respective contents
+==================
+
+\frac{a}{b}
+
+---
+
+(formula
+  (fraction
+    name: (command_name)
+    numerator: (group (letter))
+    denominator: (group (letter))))
+
+==================
+Unbraced fraction arguments take one digit each
+==================
+
+\frac12
+
+---
+
+(formula
+  (fraction
+    name: (command_name)
+    numerator: (digits)
+    denominator: (digits)))
+
+==================
+A fraction must have a denominator
+:error
+==================
+
+\frac{a}
+
+---
+
+==================
+The fraction prefix does not split unknown control words
+==================
+
+\fracx{a}{b}
+
+---
+
+(formula (control_sequence) (group (letter)) (group (letter)))
+
+==================
+Root degree and radicand are separate
+==================
+
+\sqrt[3]{x}\sqrt y
+
+---
+
+(formula
+  (radical
+    name: (command_name)
+    index: (optional_argument (number (digits)))
+    radicand: (group (letter)))
+  (radical name: (command_name) radicand: (letter)))
+
+==================
+Only a grouped script consumes the whole number
+==================
+
+x_i^2 x^12 x^{12}
+
+---
+
+(formula
+  (scripted_expression
+    base: (letter)
+    (subscript argument: (letter))
+    (superscript argument: (digits)))
+  (scripted_expression base: (letter) (superscript argument: (digits)))
+  (number (digits))
+  (scripted_expression base: (letter) (superscript argument: (group (number (digits))))))
+
+==================
+Duplicate superscripts require grouping
+:error
+==================
+
+x^a^b
+
+---
+
+==================
+Nested delimiters keep the middle delimiter in its enclosing pair
+==================
+
+\left.\left(x\right)\middle|y\right|
+
+---
+
+(formula
+  (delimited_expression
+    opening: (left_delimiter name: (command_name) (delimiter))
+    (delimited_expression
+      opening: (left_delimiter name: (command_name) (delimiter))
+      (letter)
+      closing: (right_delimiter name: (command_name) (delimiter)))
+    (middle_delimiter name: (command_name) (delimiter))
+    (letter)
+    closing: (right_delimiter name: (command_name) (delimiter))))
+
+==================
+Right delimiter requires a matching opening
+:error
+==================
+
+\right)
+
+---
+
+==================
+Left delimiter requires a matching closing
+:error
+==================
+
+\left(
+
+---
+
+==================
+Prefix command and infix fraction marker differ
+==================
+
+\hat x\over y
+
+---
+
+(formula
+  (command name: (command_name) argument: (letter))
+  (infix name: (command_name))
+  (letter))

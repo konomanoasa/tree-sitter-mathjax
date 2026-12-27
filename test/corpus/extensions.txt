@@ -1,0 +1,146 @@
+==================
+Requiring physics leaves its commands unknown
+==================
+
+\require{physics}\qty(x)
+
+---
+
+(formula
+  (require_command name: (command_name) argument: (value_group (value_text)))
+  (control_sequence)
+  (symbol)
+  (letter)
+  (symbol))
+
+==================
+Labels and unresolved references own literal values
+==================
+
+\label{a:b}\ref{a:b}\eqref{missing}
+
+---
+
+(formula
+  (reference name: (command_name) argument: (value_group (value_text)))
+  (reference name: (command_name) argument: (value_group (value_text)))
+  (reference name: (command_name) argument: (value_group (value_text))))
+
+==================
+Color model, color data and formula are separate
+==================
+
+\textcolor[RGB]{1,2,3}{x}
+
+---
+
+(formula
+  (attribute_command
+    name: (command_name)
+    option: (value_option (value_text))
+    value: (value_group (value_text))
+    argument: (group (letter))))
+
+==================
+Autoloaded chemistry data is independent of ordinary math
+==================
+
+\ce{2H2 + O2 -> 2H2O}\pu{3 kg}
+
+---
+
+(formula
+  (chemical_expression name: (command_name) argument: (value_group (value_text)))
+  (chemical_expression name: (command_name) argument: (value_group (value_text))))
+
+==================
+A URL fragment belongs to the attribute
+==================
+
+\href{https://example.org/#a}{x}
+
+---
+
+(formula
+  (attribute_command
+    name: (command_name)
+    value: (value_group (value_text))
+    argument: (group (letter))))
+
+==================
+Phases of a toggle end at the explicit marker
+==================
+
+\toggle{a}{b}\endtoggle
+
+---
+
+(formula
+  (toggle
+    name: (command_name)
+    argument: (group (letter))
+    argument: (group (letter))
+    end: (command_name)))
+
+==================
+Proof commands take text with embedded math
+==================
+
+\begin{prooftree}\AxiomC{$x$}\end{prooftree}
+
+---
+
+(formula
+  (environment
+    begin: (command_name)
+    opening: (environment_identifier)
+    (proof_command name: (command_name) argument: (text_group (inline_math (letter))))
+    end: (command_name)
+    closing: (environment_identifier)))
+
+==================
+Dimensions and character codes preserve signs and bases
+==================
+
+\kern-1.5em\char"41
+
+---
+
+(formula
+  (dimension_command name: (command_name) length: (dimension (number (digits) (digits)) (unit)))
+  (character_command name: (command_name) code: (character_code (digits))))
+
+==================
+An incomplete command cannot serve as an unbraced fraction argument
+:error
+==================
+
+\frac\sqrt12
+
+---
+
+==================
+Legacy root separates degree from radicand
+==================
+
+\root 3\of x
+
+---
+
+(formula
+  (indexed_root name: (command_name) (number (digits)) separator: (command_name) radicand: (letter)))
+
+==================
+Size and operator limits precede their arguments
+==================
+
+\sum\limits_{n=1}^N
+
+---
+
+(formula
+  (scripted_expression
+    base: (builtin)
+    (limit_modifier name: (command_name))
+    (subscript argument: (group (letter) (symbol) (number (digits))))
+    (superscript argument: (letter))))

@@ -1,0 +1,92 @@
+==================
+Replacement text does not consume following arguments
+==================
+
+\def\foo{\frac}\foo{a}{b}
+
+---
+
+(formula
+  (macro_definition
+    name: (command_name)
+    target: (macro_name)
+    replacement: (replacement_group (control_sequence)))
+  (control_sequence)
+  (group (letter))
+  (group (letter)))
+
+==================
+Replacement groups preserve parameter references
+==================
+
+\newcommand{\foo}[2]{\frac{#1}{#2}}
+
+---
+
+(formula
+  (macro_definition
+    name: (command_name)
+    target: (name_group (macro_name))
+    count: (argument_count (digits))
+    replacement: (replacement_group
+      (control_sequence)
+      (replacement_group (parameter_reference (digits)))
+      (replacement_group (parameter_reference (digits))))))
+
+==================
+Defaults and a bare target on a redefinition
+==================
+
+\renewcommand\foo[1][a]{#1}
+
+---
+
+(formula
+  (macro_definition
+    name: (command_name)
+    target: (macro_name)
+    count: (argument_count (digits))
+    default: (default_argument (letter))
+    replacement: (replacement_group (parameter_reference (digits)))))
+
+==================
+Delimited parameters preserve their separator
+==================
+
+\def\f#1,#2{#2}
+
+---
+
+(formula
+  (macro_definition
+    name: (command_name)
+    target: (macro_name)
+    (parameter (digits))
+    (symbol)
+    (parameter (digits))
+    replacement: (replacement_group (parameter_reference (digits)))))
+
+==================
+Aliases accept a control sequence without expanding it
+==================
+
+\let\f=\frac
+
+---
+
+(formula (alias_definition name: (command_name) target: (macro_name) value: (control_sequence)))
+
+==================
+An environment definition has two independent replacements
+==================
+
+\newenvironment{pair}{\left}{\right}
+
+---
+
+(formula
+  (environment_definition
+    name: (command_name)
+    target: (environment_name (identifier))
+    begin: (replacement_group (control_sequence))
+    end: (replacement_group (control_sequence))))

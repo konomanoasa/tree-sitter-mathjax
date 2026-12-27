@@ -1,0 +1,67 @@
+==================
+Text retains whitespace and resumes math after the group
+==================
+
+\text{a b} a b
+
+---
+
+(formula
+  (text_command name: (command_name) argument: (text_group (text)))
+  (letter)
+  (letter))
+
+==================
+Style groups and both forms of inline math have local boundaries
+==================
+
+\text{\emph{a} $x$\(y\)}
+
+---
+
+(formula
+  (text_command
+    name: (command_name)
+    argument: (text_group
+      (text_style name: (command_name) argument: (text_group (text)))
+      (text)
+      (inline_math (letter))
+      (inline_math (letter)))))
+
+==================
+Text comment ends at the enclosing group
+==================
+
+\text{a %b}x
+
+---
+
+(formula
+  (text_command name: (command_name) argument: (text_group (text) (comment (comment_text))))
+  (letter))
+
+==================
+Verbatim ignores braces and comments and stops at the chosen delimiter
+==================
+
+\verb+{%x}++x
+
+---
+
+(formula
+  (verbatim
+    name: (command_name)
+    opening: (verb_delimiter)
+    (verbatim_text)
+    closing: (verb_delimiter))
+  (symbol)
+  (letter))
+
+==================
+Missing verbatim terminator
+:error
+==================
+
+\verb|a+
+
+---

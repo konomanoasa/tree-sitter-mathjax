@@ -1,0 +1,92 @@
+==================
+Matrix row and cell boundaries
+==================
+
+\begin{matrix}a&b\\c&d\end{matrix}
+
+---
+
+(formula
+  (environment
+    begin: (command_name)
+    opening: (environment_identifier)
+    (row (cell (letter)) (cell (letter)))
+    (line_break (row_separator))
+    (row (cell (letter)) (cell (letter)))
+    end: (command_name)
+    closing: (environment_identifier)))
+
+==================
+Array column specification is independent of the first row
+==================
+
+\begin{array}{cc}x&\end{array}
+
+---
+
+(formula
+  (environment
+    begin: (command_name)
+    opening: (environment_identifier)
+    argument: (group (letter) (letter))
+    (row (cell (letter)))
+    end: (command_name)
+    closing: (environment_identifier)))
+
+==================
+Nested matrix with empty cells
+==================
+
+\matrix{&\matrix{&&}\\&}
+
+---
+
+(formula
+  (matrix_command
+    name: (command_name)
+    (row (cell (matrix_command name: (command_name) (row))))
+    (line_break (row_separator))
+    (row)))
+
+==================
+Unknown environment names remain visible
+==================
+
+\begin{foo}a\end{foo}
+
+---
+
+(formula
+  (unknown_environment
+    begin: (command_name)
+    opening: (environment_name (identifier))
+    (letter)
+    end: (command_name)
+    closing: (environment_name (identifier))))
+
+==================
+Mismatched known environment
+:error
+==================
+
+\begin{matrix}a\end{pmatrix}
+
+---
+
+==================
+Unclosed environment
+:error
+==================
+
+\begin{aligned}a&b
+
+---
+
+==================
+Cell separator outside an alignment
+:error
+==================
+
+a&b
+
+---
