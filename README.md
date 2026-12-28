@@ -10,6 +10,8 @@
 [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for
 MathJax 4.1.3 TeX input.
 
+This grammar was written from scratch.
+
 ## Installation
 
 ```sh
@@ -23,12 +25,11 @@ npm ci
 npm test
 ```
 
-## Specifications
+## Specification
 
-- [MathJax 4.1 TeX and LaTeX support](https://docs.mathjax.org/en/v4.1/input/tex/index.html)
-- [MathJax 4.1 supported TeX/LaTeX commands](https://docs.mathjax.org/en/v4.1/input/tex/macros/index.html)
-- [MathJax 4.1 TeX and LaTeX extensions](https://docs.mathjax.org/en/v4.1/input/tex/extensions/index.html)
+[MathJax 4.1 TeX and LaTeX support](https://docs.mathjax.org/en/v4.1/input/tex/index.html)
 
-## License
+## Licenses
 
-[MIT](LICENSE)
+- [MIT](LICENSE)
+- [Unicode License V3](LICENSE-UNICODE)

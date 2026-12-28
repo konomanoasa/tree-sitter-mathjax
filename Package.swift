@@ -5,8 +5,7 @@ import PackageDescription
 let package = Package(
   name: "TreeSitterMathjax",
   products: [
-    .library(
-      name: "TreeSitterMathjax", targets: ["TreeSitterMathjax"])
+    .library(name: "TreeSitterMathjax", targets: ["TreeSitterMathjax"])
   ],
   dependencies: [
     .package(
@@ -18,8 +17,7 @@ let package = Package(
       path: ".",
       sources: ["src/parser.c", "src/scanner.c"],
       resources: [.copy("queries")],
-      publicHeadersPath: "bindings/swift",
-      cSettings: [.headerSearchPath("src")]
+      publicHeadersPath: "bindings/swift"
     ),
     .testTarget(
       name: "TreeSitterMathjaxTests",

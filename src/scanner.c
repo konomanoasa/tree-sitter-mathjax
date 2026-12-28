@@ -137,24 +137,15 @@ static bool is_prime(int32_t c) {
 }
 
 static bool is_layout(int32_t c) {
-  return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == 0xa0;
-}
-
-static bool is_other_space(int32_t c) {
-  return c == 0x0b ||
-    c == 0x0c ||
-    c == 0x1680 ||
-    (0x2000 <= c && c <= 0x200a) ||
-    c == 0x2028 ||
-    c == 0x2029 ||
-    c == 0x202f ||
-    c == 0x205f ||
-    c == 0x3000 ||
-    c == 0xfeff;
+  return set_contains(
+    layout_spaces,
+    sizeof(layout_spaces) / sizeof(*layout_spaces),
+    c
+  );
 }
 
 static bool is_space(int32_t c) {
-  return is_layout(c) || is_other_space(c);
+  return set_contains(spaces, sizeof(spaces) / sizeof(*spaces), c);
 }
 
 static bool is_one_of(int32_t c, const char *set) {
@@ -313,7 +304,7 @@ static int32_t space_after_comment(TSLexer *lexer) {
   while (is_layout(lexer->lookahead)) lexer->advance(lexer, false);
   int32_t c = lexer->lookahead;
   look_past(lexer);
-  return is_other_space(c) ? SYMBOL_SPACE : NO_DELIMITER;
+  return is_space(c) ? SYMBOL_SPACE : NO_DELIMITER;
 }
 
 static bool scan_control_word(TSLexer *lexer, const char *word) {
@@ -502,8 +493,7 @@ bool tree_sitter_mathjax_external_scanner_scan(
   bool skips_spaces =
     !valid[SPECIAL_SYMBOL] || valid[ARGUMENT_PERCENT] || valid[PLACEMENT_OPEN];
   while (
-    is_layout(lexer->lookahead) ||
-    (skips_spaces && is_other_space(lexer->lookahead))
+    skips_spaces ? is_space(lexer->lookahead) : is_layout(lexer->lookahead)
   )
     lexer->advance(lexer, true);
   if (lexer->eof(lexer)) {
@@ -521,7 +511,7 @@ bool tree_sitter_mathjax_external_scanner_scan(
       return scan_comment_open(scanner, lexer, comment_delimiter(valid));
     return scan_until(lexer, UNEXPECTED, "\n");
   }
-  if (valid[IGNORED_SPACE] && !symbol_space && is_other_space(c)) {
+  if (valid[IGNORED_SPACE] && !symbol_space && is_space(c)) {
     while (is_space(lexer->lookahead)) lexer->advance(lexer, false);
     lexer->mark_end(lexer);
     look_past(lexer);

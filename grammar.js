@@ -1,3 +1,6 @@
+import { spaces } from "./unicode/characters.js";
+import { characterClass } from "./unicode/ranges.js";
+
 const textSymbols =
   "AA bmod dagger ddagger enspace ldots mathstrut negthinspace qquad quad S thinspace vdots";
 
@@ -499,10 +502,7 @@ export default grammar({
     text: ($) => [...reservedWords($), $._name_textOnly],
     raw: () => [],
   },
-  extras: ($) => [
-    /[\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+/,
-    $.comment,
-  ],
+  extras: ($) => [new RegExp(`${characterClass(spaces)}+`, "u"), $.comment],
   externals: ($) => [
     $._special_symbol,
     $._special_escape,

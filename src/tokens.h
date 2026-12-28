@@ -2,6 +2,8 @@
 #ifndef TREE_SITTER_MATHJAX_TOKENS_H
 #define TREE_SITTER_MATHJAX_TOKENS_H
 
+#include "tree_sitter/parser.h"
+
 enum Token {
   SPECIAL_SYMBOL,
   SPECIAL_ESCAPE,
@@ -44,6 +46,27 @@ enum Token {
   CHARACTER,
   UNEXPECTED,
   TOKEN_COUNT,
+};
+
+/* Unicode 18.0.0. See LICENSE-UNICODE. */
+static const TSCharacterRange spaces[] = {
+  {0x9, 0xd},
+  {0x20, 0x20},
+  {0xa0, 0xa0},
+  {0x1680, 0x1680},
+  {0x2000, 0x200a},
+  {0x2028, 0x2029},
+  {0x202f, 0x202f},
+  {0x205f, 0x205f},
+  {0x3000, 0x3000},
+  {0xfeff, 0xfeff},
+};
+
+static const TSCharacterRange layout_spaces[] = {
+  {0x9, 0xa},
+  {0xd, 0xd},
+  {0x20, 0x20},
+  {0xa0, 0xa0},
 };
 
 #endif

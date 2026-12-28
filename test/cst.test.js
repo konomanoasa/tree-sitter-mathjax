@@ -83,6 +83,30 @@ test("An incomplete command always leaves a visible error or missing node", () =
   }
 });
 
+test("Extra ECMAScript spaces are symbols between letters and skipped after a caret", () => {
+  const parser = createParser();
+  const layout = " \t\r\n\u00a0";
+  const extra = "\v\f\u1680\u2000\u200a\u2028\u2029\u202f\u205f\u3000\ufeff";
+  const root = parser.parse(`x${layout}${extra}y^${extra}${layout}z`).rootNode;
+  assert.equal(root.hasError, false);
+  assert.deepEqual(
+    root.descendantsOfType("symbol").map((node) => node.text),
+    [...extra],
+  );
+  const superscript = root.descendantsOfType("superscript")[0];
+  assert.equal(superscript.childForFieldName("argument")?.text, "z");
+});
+
+test("Next line and zero width space remain symbols after a caret", () => {
+  const parser = createParser();
+  for (const character of ["\u0085", "\u200b"]) {
+    const root = parser.parse(`x^${character}y`).rootNode;
+    assert.equal(root.hasError, false);
+    const superscript = root.descendantsOfType("superscript")[0];
+    assert.equal(superscript.childForFieldName("argument")?.text, character);
+  }
+});
+
 test("Only the initial BOM is skipped and one symbol spans a split UTF-16 pair", () => {
   const source = "\ufeff\ufeff\u0000😀\ufffdx";
   for (const input of [source, (index) => source.slice(index, index + 1)]) {
