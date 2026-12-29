@@ -367010,7 +367010,7 @@ TS_PUBLIC const TSLanguage *tree_sitter_mathjax(void) {
     .max_reserved_word_set_size = 97,
     .metadata = {
       .major_version = 0,
-      .minor_version = 2,
+      .minor_version = 3,
       .patch_version = 0,
     },
   };
