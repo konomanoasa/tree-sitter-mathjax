@@ -80,7 +80,6 @@ static bool balanced(const Scanner *scanner) {
 }
 
 static bool start_word_argument(Scanner *scanner, TSLexer *lexer) {
-  // Balanced parents share a depth counter, even for mixed roots and relations.
   if (!balanced(scanner)) {
     if (scanner->saved_count == MAX_SAVED_ARGUMENTS) return false;
     scanner->saved[scanner->saved_count++] = scanner->word;
@@ -101,8 +100,7 @@ static void count_literal_brace(Scanner *scanner, int32_t c) {
   }
 }
 
-// A group can absorb one unmatched } followed by { from its contents.
-// Groups starting after that } must not discharge it.
+// A group cannot cancel an unmatched '}' that precedes it.
 static void open_group(Scanner *scanner) {
   if (scanner->word.closes) {
     ++scanner->word.opens;
@@ -156,7 +154,6 @@ static bool is_letter(int32_t c) {
   return ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z');
 }
 
-// An edit inside a multi-byte character invalidates a token that ends before it.
 static void look_past(TSLexer *lexer) {
   if (lexer->lookahead > 127) lexer->advance(lexer, false);
 }
@@ -430,7 +427,7 @@ scan_backslash(Scanner *scanner, TSLexer *lexer, const bool *valid) {
     return true;
   }
   if (valid[TEMPLATE_BACKSLASH] && (c == '#' || c == '{')) {
-    // The outer argument sees an escaped replacement opener but a plain closer.
+    // Only the unescaped closing brace counts in the outer argument.
     if (c == '{') count_literal_brace(scanner, '}');
     lexer->result_symbol = TEMPLATE_BACKSLASH;
     return true;
@@ -446,7 +443,6 @@ scan_backslash(Scanner *scanner, TSLexer *lexer, const bool *valid) {
     scan_special(lexer, SPECIAL_ESCAPE);
 }
 
-// Error recovery marks every token as valid; these are the ones it can use.
 static const bool recovery_tokens[TOKEN_COUNT] = {
   [SPECIAL_SYMBOL] = true,
   [SPECIAL_ESCAPE] = true,
@@ -551,13 +547,10 @@ bool tree_sitter_mathjax_external_scanner_scan(
   if (valid[DIGIT] && is_digit(c)) return accept(lexer, DIGIT);
   if (valid[PRIME] && is_prime(c)) return accept(lexer, PRIME);
   if (valid[LEADING_DOT]) {
-    // As a token, the sign would multiply recovery candidates in repeated `{x^}`.
     if (c == '^' || c == '_') {
       accept(lexer, UNEXPECTED);
       return next_nonspace(lexer) == '}';
     }
-    // The generated lexer reads primes and digits. Looking at what follows
-    // makes edits there invalidate them.
     if (is_prime(c)) {
       while (is_prime(lexer->lookahead)) lexer->advance(lexer, false);
       look_past(lexer);

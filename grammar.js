@@ -285,7 +285,6 @@ function reservedWords($) {
   ];
 }
 
-// Ordinary tokens win during error recovery, where every token is valid.
 function adjacent(rule) {
   return token.immediate(prec(-1, rule));
 }
@@ -546,11 +545,7 @@ export default grammar({
     $._unexpected,
   ],
   rules: {
-    // `group` comes next so that the generator merges list states, and the basic
-    // tokens follow because error recovery prefers the token defined first.
-    // A hidden head holds a command up to its last child, which leaves one final
-    // state per rule. Plain groups have none, because it would slow down nesting
-    // and keep recovery from inserting their braces.
+    // Keep group second so the generator merges list states.
     formula: ($) => body($, run($)),
     group: ($) =>
       seq(braceOpening($._group_open), body($), braceClosing($._group_close)),
@@ -1697,7 +1692,6 @@ export default grammar({
         alias(adjacent(/[0-9]{3}/), $.digits),
       ),
     comment: ($) => comment($),
-    // An extra cannot be an ordinary element, so this repeats `comment`.
     leading_comment: ($) => comment($),
   },
 });

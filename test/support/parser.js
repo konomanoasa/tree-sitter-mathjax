@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import language from "@konomanoasa/tree-sitter-mathjax";
 import Parser from "tree-sitter";
+import language from "../../bindings/node/index.js";
+import { snapshot } from "./cst.js";
 
 export function createParser() {
   const parser = new Parser();
@@ -8,28 +9,27 @@ export function createParser() {
   return parser;
 }
 
-function snapshot(node) {
-  return [
-    node.type,
-    node.isNamed,
-    node.isMissing,
-    node.startIndex,
-    node.endIndex,
-    node.startPosition,
-    node.endPosition,
-    node.children.map((child, i) => [
-      node.fieldNameForChild(i),
-      snapshot(child),
-    ]),
-  ];
+function point(source, index) {
+  const lines = source.slice(0, index).split("\n");
+  return { row: lines.length - 1, column: lines.at(-1).length };
 }
 
-function point(source, index) {
-  const prefix = source.slice(0, index);
-  return {
-    row: prefix.split("\n").length - 1,
-    column: index - prefix.lastIndexOf("\n") - 1,
-  };
+function editTree(tree, source, startIndex, deleteCount, insert) {
+  const oldEndIndex = startIndex + deleteCount;
+  assert.ok(
+    startIndex >= 0 && deleteCount >= 0 && oldEndIndex <= source.length,
+  );
+  const newEndIndex = startIndex + insert.length;
+  const next = source.slice(0, startIndex) + insert + source.slice(oldEndIndex);
+  tree.edit({
+    startIndex,
+    oldEndIndex,
+    newEndIndex,
+    startPosition: point(source, startIndex),
+    oldEndPosition: point(source, oldEndIndex),
+    newEndPosition: point(next, newEndIndex),
+  });
+  return next;
 }
 
 export function checkHistory(initial, edits) {
@@ -45,18 +45,7 @@ export function checkHistory(initial, edits) {
       remove,
       message,
     );
-    const before = source;
-    const oldEndIndex = startIndex + remove.length;
-    const newEndIndex = startIndex + insert.length;
-    source = before.slice(0, startIndex) + insert + before.slice(oldEndIndex);
-    tree.edit({
-      startIndex,
-      oldEndIndex,
-      newEndIndex,
-      startPosition: point(before, startIndex),
-      oldEndPosition: point(before, oldEndIndex),
-      newEndPosition: point(source, newEndIndex),
-    });
+    source = editTree(tree, source, startIndex, remove.length, insert);
     tree = parser.parse(source, tree);
     const fresh = parser.parse(source).rootNode;
     const actual = fresh.hasError
