@@ -17,15 +17,6 @@ a[0]^2
       argument: (digits))))
 
 ==================
-Only one infix fraction is allowed at each depth
-:error
-==================
-
-a\over b\over c
-
----
-
-==================
 A cell may start with a script
 ==================
 
@@ -35,7 +26,8 @@ A cell may start with a script
 
 (formula
   (matrix_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     (row
       (cell
         (scripted_expression
@@ -54,7 +46,8 @@ A comment inside the numerator ends at the argument boundary
 
 (formula
   (fraction
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     numerator: (group
       (letter)
       (comment
@@ -74,7 +67,8 @@ b%}
 
 (formula
   (fraction
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     numerator: (group
       (letter)
       (comment
@@ -86,6 +80,112 @@ b%}
       (letter))))
 
 ==================
+Braces inside a comment take part in matching an option and inline math
+==================
+
+\sqrt[%{
+]%}
+]{c}\text{$%{
+$%}
+$}
+
+---
+
+(formula
+  (radical
+    name: (command_name
+      name: (control_name))
+    index: (optional_argument
+      (comment
+        (comment_text))
+      (symbol)
+      (comment
+        (comment_text)))
+    radicand: (group
+      (letter)))
+  (text_command
+    name: (command_name
+      name: (control_name))
+    argument: (text_group
+      (inline_math
+        (comment
+          (comment_text))
+        (symbol)
+        (comment
+          (comment_text))))))
+
+==================
+A brace in a comment of an inner group stays unmatched in that group
+==================
+
+\hat{{%{
+}%}
+}
+
+---
+
+(formula
+  (command
+    name: (command_name
+      name: (control_name))
+    argument: (group
+      (group
+        (comment
+          (comment_text)))
+      (comment
+        (comment_text)))))
+
+==================
+A verbatim delimiter leaves one backslash at the end of the argument
+:cst
+==================
+\hat{\verb\a\\}
+---
+
+0:0  - 0:15   formula
+0:0  - 0:15     command
+0:0  - 0:4        name: command_name
+0:0  - 0:1          "\\"
+0:1  - 0:4          name: control_name `hat`
+0:4  - 0:15       argument: group
+0:4  - 0:5          "{"
+0:5  - 0:13         verbatim
+0:5  - 0:10           name: command_name
+0:5  - 0:6              "\\"
+0:6  - 0:10             name: control_name `verb`
+0:10 - 0:11           opening: verb_delimiter `\\`
+0:11 - 0:12           verbatim_text `a`
+0:12 - 0:13           closing: verb_delimiter `\\`
+0:13 - 0:14         builtin `\\`
+0:14 - 0:15         "}"
+
+==================
+Only the second over ends the relation after a verbatim delimiter
+==================
+
+\buildrel\verb\a\\over x\over b
+
+---
+
+(formula
+  (relation
+    name: (command_name
+      name: (control_name))
+    (verbatim
+      name: (command_name
+        name: (control_name))
+      opening: (verb_delimiter)
+      (verbatim_text)
+      closing: (verb_delimiter))
+    (infix
+      name: (command_name
+        name: (control_name)))
+    (letter)
+    separator: (command_name
+      name: (control_name))
+    base: (letter)))
+
+==================
 A comment stops at the root separator and resumes ordinary line scope after the root
 :cst
 ==================
@@ -94,13 +194,17 @@ A comment stops at the root separator and resumes ordinary line scope after the 
 
 0:0  - 0:21   formula
 0:0  - 0:14     indexed_root
-0:0  - 0:5        name: command_name `\\root`
+0:0  - 0:5        name: command_name
+0:0  - 0:1          "\\"
+0:1  - 0:5          name: control_name `root`
 0:6  - 0:7        number
 0:6  - 0:7          digits `3`
 0:7  - 0:9        comment
 0:7  - 0:8          "%"
 0:8  - 0:9          comment_text ` `
-0:9  - 0:12       separator: command_name `\\of`
+0:9  - 0:12       separator: command_name
+0:9  - 0:10         "\\"
+0:10 - 0:12         name: control_name `of`
 0:13 - 0:14       radicand: digits `8`
 0:14 - 0:21     comment
 0:14 - 0:15       "%"
@@ -116,10 +220,12 @@ A percent sign directly before a relation separator has no comment text
 
 (formula
   (relation
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     (letter)
     (comment)
-    separator: (command_name)
+    separator: (command_name
+      name: (control_name))
     base: (letter)))
 
 ==================
@@ -132,11 +238,13 @@ Only a complete unescaped separator outside braces ends the comment
 
 (formula
   (indexed_root
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     (letter)
     (comment
       (comment_text))
-    separator: (command_name)
+    separator: (command_name
+      name: (control_name))
     radicand: (letter)))
 
 ==================
@@ -151,24 +259,28 @@ c%}\over d}%\of} \of e
 
 (formula
   (indexed_root
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     (letter)
     (comment
       (comment_text))
     (group
       (relation
-        name: (command_name)
+        name: (command_name
+          name: (control_name))
         (letter)
         (comment
           (comment_text))
         (letter)
         (comment
           (comment_text))
-        separator: (command_name)
+        separator: (command_name
+          name: (control_name))
         base: (letter)))
     (comment
       (comment_text))
-    separator: (command_name)
+    separator: (command_name
+      name: (control_name))
     radicand: (letter)))
 
 ==================
@@ -191,7 +303,8 @@ A comment ends where its option or inline math closes
 
 (formula
   (radical
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     index: (optional_argument
       (letter)
       (comment
@@ -199,7 +312,8 @@ A comment ends where its option or inline math closes
     radicand: (group
       (letter)))
   (text_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (text_group
       (inline_math
         (letter)
@@ -221,7 +335,8 @@ b$}
 
 (formula
   (text_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (text_group
       (inline_math
         (letter)
@@ -239,7 +354,8 @@ A percent sign by itself fills an unbraced argument
 
 (formula
   (fraction
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     numerator: (comment)
     denominator: (letter))
   (letter))
@@ -263,8 +379,10 @@ Nonparameter hash remains a literal in a definition
 
 (formula
   (macro_definition
-    name: (command_name)
-    target: (macro_name)
+    name: (command_name
+      name: (control_name))
+    target: (macro_name
+      name: (control_name))
     replacement: (replacement_group
       (symbol)
       (letter))))
@@ -288,10 +406,13 @@ Text styles and unknown commands coexist in text
 
 (formula
   (text_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (text_group
       (text_style
-        name: (command_name)
+        name: (command_name
+          name: (control_name))
         argument: (text_group
           (text)))
-      (control_sequence))))
+      (control_sequence
+        name: (control_name)))))

@@ -7,9 +7,11 @@ Control words use the longest run of letters
 ---
 
 (formula
-  (builtin)
+  (builtin
+    name: (control_name))
   (letter)
-  (control_sequence))
+  (control_sequence
+    name: (control_name)))
 
 ==================
 Unknown commands do not own following groups
@@ -20,7 +22,8 @@ Unknown commands do not own following groups
 ---
 
 (formula
-  (control_sequence)
+  (control_sequence
+    name: (control_name))
   (group
     (letter))
   (group
@@ -70,7 +73,8 @@ A wide space is skipped before an argument and after a prime but is a symbol bet
 (formula
   (scripted_expression
     base: (command
-      name: (command_name)
+      name: (command_name
+        name: (control_name))
       argument: (letter))
     (primes)
     (superscript

@@ -2,6 +2,31 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkHistory } from "./support/parser.js";
 
+test("Changing a word boundary and replacing an escape reclassifies the backslash", () => {
+  const root = checkHistory("\\frac12\\%", [
+    { startIndex: 5, insert: "x" },
+    { startIndex: 0, remove: "\\" },
+    { startIndex: 0, insert: "\\" },
+    { startIndex: 5, remove: "x" },
+    { startIndex: 8, remove: "%", insert: "?" },
+  ]);
+  assert.equal(root.hasError, false);
+  assert.deepEqual(
+    root.descendantsOfType("control_name").map((node) => node.text),
+    ["frac", "?"],
+  );
+});
+
+test("Extending a row separator to a word keeps it inside the text cell", () => {
+  const root = checkHistory("\\cases{a& \\crux\\cr b&c}", [
+    { startIndex: 13, remove: "ux\\cr" },
+    { startIndex: 13, insert: "ux\\cr" },
+  ]);
+  assert.equal(root.hasError, false);
+  assert.equal(root.descendantsOfType("cell")[1]?.text, "\\crux");
+  assert.equal(root.descendantsOfType("row_separator")[0]?.text, "\\cr");
+});
+
 test("Replacing a group member and repairing the closing delimiter matches fresh parsing", () => {
   const root = checkHistory("{x}", [
     { startIndex: 1, remove: "x", insert: "y" },
@@ -90,6 +115,61 @@ test("Editing a verbatim brace changes which root separator ends the comment", (
   assert.equal(root.descendantsOfType("comment_text")[0].text, " \\of x%} ");
 });
 
+test("Changing the backslash count moves the end of a radical index across a line break", () => {
+  const root = checkHistory(String.raw`\sqrt[\verb\a\]x]b`, [
+    { startIndex: 14, insert: "\\" },
+    { startIndex: 14, insert: "\\\\" },
+    { startIndex: 12, remove: "a" },
+    { startIndex: 12, insert: "a" },
+  ]);
+  assert.equal(root.hasError, false);
+  const radical = root.firstNamedChild;
+  assert.equal(radical?.childForFieldName("radicand")?.text, "x");
+  assert.deepEqual(
+    radical
+      ?.childForFieldName("index")
+      ?.namedChildren.map((node) => [node.type, node.text]),
+    [
+      ["verbatim", "\\verb\\a\\"],
+      ["line_break", "\\\\"],
+      ["builtin", "\\"],
+    ],
+  );
+});
+
+test("Editing a word cut by an arrow mark preserves its classification and both labels", () => {
+  const root = checkHistory(
+    String.raw`\begin{CD}a@A\verb\a\\alphaA\verb\a\\fooA b\end{CD}`,
+    [
+      { startIndex: 27, insert: "x" },
+      { startIndex: 22, remove: "alphax", insert: "hat" },
+      { startIndex: 22, remove: "hat", insert: "alpha" },
+    ],
+  );
+  assert.equal(root.hasError, false);
+  assert.deepEqual(
+    root
+      .descendantsOfType("arrow_label")
+      .map((label) => [label.lastNamedChild?.type, label.lastNamedChild?.text]),
+    [
+      ["builtin", "\\alpha"],
+      ["control_sequence", "\\foo"],
+    ],
+  );
+});
+
+test("Restoring the closing brace of an argument keeps the braces of an empty verbatim", () => {
+  const root = checkHistory("\\hat{\\verb{{%}\n%}\n}", [
+    { startIndex: 18, remove: "}" },
+    { startIndex: 18, insert: "}" },
+  ]);
+  assert.equal(root.hasError, false);
+  assert.deepEqual(
+    root.descendantsOfType("comment_text").map((node) => node.text),
+    ["}", "}"],
+  );
+});
+
 test("Removing and restoring a row break moves the end of a comment in a text cell", () => {
   const root = checkHistory("\\cases{a&b%c\\cr d}", [
     { startIndex: 12, remove: "\\cr" },
@@ -102,6 +182,24 @@ test("Removing and restoring a row break moves the end of a comment in a text ce
   assert.deepEqual(
     root.descendantsOfType("comment_text").map((node) => node.text),
     ["c"],
+  );
+});
+
+test("Ending a comment inside a text group returns the closing brace to the group", () => {
+  const root = checkHistory("\\text{a{b%c}d}e", [
+    { startIndex: 11, insert: "\n" },
+    { startIndex: 11, remove: "\n" },
+    { startIndex: 11, insert: "\n" },
+  ]);
+  assert.equal(root.hasError, false);
+  assert.deepEqual(
+    root
+      .descendantsOfType("text_group")
+      .map((node) => [node.text, node.childForFieldName("closing")?.text]),
+    [
+      ["{a{b%c\n}d}", "}"],
+      ["{b%c\n}", "}"],
+    ],
   );
 });
 

@@ -8,11 +8,15 @@ Replacement text does not consume following arguments
 
 (formula
   (macro_definition
-    name: (command_name)
-    target: (macro_name)
+    name: (command_name
+      name: (control_name))
+    target: (macro_name
+      name: (control_name))
     replacement: (replacement_group
-      (control_sequence)))
-  (control_sequence)
+      (control_sequence
+        name: (control_name))))
+  (control_sequence
+    name: (control_name))
   (group
     (letter))
   (group
@@ -28,13 +32,16 @@ Replacement groups preserve parameter references
 
 (formula
   (macro_definition
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     target: (name_group
-      (macro_name))
+      (macro_name
+        name: (control_name)))
     count: (argument_count
       (digits))
     replacement: (replacement_group
-      (control_sequence)
+      (control_sequence
+        name: (control_name))
       (replacement_group
         (parameter_reference
           (digits)))
@@ -52,8 +59,10 @@ Defaults and a bare target on a redefinition
 
 (formula
   (macro_definition
-    name: (command_name)
-    target: (macro_name)
+    name: (command_name
+      name: (control_name))
+    target: (macro_name
+      name: (control_name))
     count: (argument_count
       (digits))
     default: (default_argument
@@ -61,6 +70,60 @@ Defaults and a bare target on a redefinition
     replacement: (replacement_group
       (parameter_reference
         (digits)))))
+
+==================
+Braces inside a comment leave literal braces in a replacement
+==================
+
+\def\a{x{y%{
+z}}w}b
+
+---
+
+(formula
+  (macro_definition
+    name: (command_name
+      name: (control_name))
+    target: (macro_name
+      name: (control_name))
+    replacement: (replacement_group
+      (letter)
+      (replacement_group
+        (letter)
+        (comment
+          (comment_text))
+        (letter))
+      (symbol)
+      (letter)))
+  (letter))
+
+==================
+A default value ends at a bracket outside the braces of its comments
+==================
+
+\newcommand\a[1][%{
+]%}
+]{x}b
+
+---
+
+(formula
+  (macro_definition
+    name: (command_name
+      name: (control_name))
+    target: (macro_name
+      name: (control_name))
+    count: (argument_count
+      (digits))
+    default: (default_argument
+      (comment
+        (comment_text))
+      (symbol)
+      (comment
+        (comment_text)))
+    replacement: (replacement_group
+      (letter)))
+  (letter))
 
 ==================
 A star after a definition command is the defined name
@@ -72,10 +135,12 @@ A star after a definition command is the defined name
 
 (formula
   (macro_definition
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     target: (macro_name)
     replacement: (replacement_group
-      (control_sequence)))
+      (control_sequence
+        name: (control_name))))
   (group
     (letter)))
 
@@ -89,15 +154,20 @@ Names and replacements may be single tokens
 
 (formula
   (macro_definition
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     target: (macro_name)
     replacement: (letter))
   (macro_definition
-    name: (command_name)
-    target: (macro_name)
-    replacement: (control_sequence))
+    name: (command_name
+      name: (control_name))
+    target: (macro_name
+      name: (control_name))
+    replacement: (control_sequence
+      name: (control_name)))
   (environment_definition
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     target: (identifier)
     begin: (symbol)
     end: (symbol)))
@@ -112,8 +182,10 @@ Delimited parameters preserve their separator
 
 (formula
   (macro_definition
-    name: (command_name)
-    target: (macro_name)
+    name: (command_name
+      name: (control_name))
+    target: (macro_name
+      name: (control_name))
     (parameter
       (digits))
     (symbol)
@@ -132,8 +204,12 @@ A backslash before a parameter mark or the replacement separates parameters
 
 0:0  - 0:13   formula
 0:0  - 0:13     macro_definition
-0:0  - 0:4        name: command_name `\\def`
-0:4  - 0:6        target: macro_name `\\a`
+0:0  - 0:4        name: command_name
+0:0  - 0:1          "\\"
+0:1  - 0:4          name: control_name `def`
+0:4  - 0:6        target: macro_name
+0:4  - 0:5          "\\"
+0:5  - 0:6          name: control_name `a`
 0:6  - 0:7        symbol `\\`
 0:7  - 0:9        parameter
 0:7  - 0:8          "#"
@@ -145,6 +221,29 @@ A backslash before a parameter mark or the replacement separates parameters
 0:12 - 0:13         "}"
 
 ==================
+Percent is a name in a definition and its replacement, and an escape in math
+:cst
+==================
+\def\%{\%}\%
+---
+
+0:0  - 0:12   formula
+0:0  - 0:10     macro_definition
+0:0  - 0:4        name: command_name
+0:0  - 0:1          "\\"
+0:1  - 0:4          name: control_name `def`
+0:4  - 0:6        target: macro_name
+0:4  - 0:5          "\\"
+0:5  - 0:6          name: control_name `%`
+0:6  - 0:10       replacement: replacement_group
+0:6  - 0:7          "{"
+0:7  - 0:9          control_sequence
+0:7  - 0:8            "\\"
+0:8  - 0:9            name: control_name `%`
+0:9  - 0:10         "}"
+0:10 - 0:12     builtin `\\%`
+
+==================
 Aliases accept a control sequence without expanding it
 ==================
 
@@ -154,9 +253,12 @@ Aliases accept a control sequence without expanding it
 
 (formula
   (alias_definition
-    name: (command_name)
-    target: (macro_name)
-    value: (control_sequence)))
+    name: (command_name
+      name: (control_name))
+    target: (macro_name
+      name: (control_name))
+    value: (control_sequence
+      name: (control_name))))
 
 ==================
 An environment definition has two independent replacements
@@ -168,13 +270,16 @@ An environment definition has two independent replacements
 
 (formula
   (environment_definition
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     target: (environment_name
       (identifier))
     begin: (replacement_group
-      (control_sequence))
+      (control_sequence
+        name: (control_name)))
     end: (replacement_group
-      (control_sequence))))
+      (control_sequence
+        name: (control_name)))))
 
 ==================
 Column types and arrows own their specific data
@@ -186,7 +291,8 @@ Column types and arrows own their specific data
 
 (formula
   (column_definition
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     target: (value_group
       (value_text))
     count: (argument_count
@@ -198,9 +304,11 @@ Column types and arrows own their specific data
       (parameter_reference
         (digits))))
   (arrow_definition
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     target: (name_group
-      (macro_name))
+      (macro_name
+        name: (control_name)))
     padding: (padding_group
       (digits)
       (digits))

@@ -32,12 +32,26 @@
 (environment_identifier) @type.builtin
 
 [
-  (row_separator)
+  (row_separator
+    !name)
   "&"
   ","
 ] @punctuation.delimiter
 
-(text_builtin) @function.builtin
+(row_separator
+  [
+    "\\"
+    (control_name)
+  ] @punctuation.delimiter)
+
+(text_builtin
+  !name) @function.builtin
+
+(text_builtin
+  [
+    "\\"
+    (control_name)
+  ] @function.builtin)
 
 [
   (text)
@@ -52,22 +66,47 @@
   "\\)"
 ] @punctuation.special
 
-(macro_name) @function.macro
+(macro_name
+  !name) @function.macro
 
-(identifier) @function.macro
+(macro_name
+  [
+    "\\"
+    (control_name)
+  ] @function.macro)
+
+(identifier
+  !name) @function.macro
+
+(identifier
+  [
+    "\\"
+    (control_name)
+  ] @function.macro)
 
 [
   "*"
   "="
 ] @operator
 
-(command_name) @function.builtin
+(command_name
+  [
+    "\\"
+    (control_name)
+  ] @function.builtin)
 
 [
   "["
   "]"
-  (delimiter)
+  (delimiter
+    !name)
 ] @punctuation.bracket
+
+(delimiter
+  [
+    "\\"
+    (control_name)
+  ] @punctuation.bracket)
 
 [
   "_"
@@ -92,9 +131,23 @@
     "}"
   ] @number)
 
-(builtin) @function.builtin
+(builtin
+  !name) @function.builtin
 
-(control_sequence) @function.macro
+(builtin
+  [
+    "\\"
+    (control_name)
+  ] @function.builtin)
+
+(control_sequence
+  !name) @function.macro
+
+(control_sequence
+  [
+    "\\"
+    (control_name)
+  ] @function.macro)
 
 (comment
   "%" @comment)

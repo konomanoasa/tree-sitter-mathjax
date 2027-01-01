@@ -8,7 +8,8 @@ Text retains whitespace and resumes math after the group
 
 (formula
   (text_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (text_group
       (text)))
   (letter)
@@ -24,10 +25,12 @@ Style groups and both forms of inline math have local boundaries
 
 (formula
   (text_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (text_group
       (text_style
-        name: (command_name)
+        name: (command_name
+          name: (control_name))
         argument: (text_group
           (text)))
       (text)
@@ -46,34 +49,41 @@ Accents own one character or a group
 
 (formula
   (text_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (text_group
       (text_style
-        name: (command_name)
+        name: (command_name
+          name: (control_name))
         argument: (text))
       (text_style
-        name: (command_name)
+        name: (command_name
+          name: (control_name))
         argument: (text_group
           (text)))))
   (text_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (text)))
 
 ==================
-Text comment ends at the enclosing group
+An argument of text ends the groups that a comment leaves open
 ==================
 
-\text{a %b}x
+\text{a{b%c}d}e
 
 ---
 
 (formula
   (text_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (text_group
       (text)
-      (comment
-        (comment_text))))
+      (text_group
+        (text)
+        (comment
+          (comment_text)))))
   (letter))
 
 ==================
@@ -86,7 +96,8 @@ Verbatim ignores braces and comments and stops at the chosen delimiter
 
 (formula
   (verbatim
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     opening: (verb_delimiter)
     (verbatim_text)
     closing: (verb_delimiter))

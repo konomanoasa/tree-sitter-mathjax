@@ -1,206 +1,6 @@
+import starts from "./tokens.json" with { type: "json" };
 import { spaces } from "./unicode/characters.js";
 import { characterClass } from "./unicode/ranges.js";
-
-const textSymbols =
-  "AA bmod dagger ddagger enspace ldots mathstrut negthinspace qquad quad S thinspace vdots";
-
-const textDelimiters = `
-arrowvert Arrowvert bracevert downarrow Downarrow langle lbrace lbrack lceil
-lfloor lgroup llcorner lmoustache lrcorner lvert lVert rangle rbrace rbrack
-rceil rfloor rgroup rmoustache rvert rVert ulcorner uparrow Uparrow updownarrow
-Updownarrow urcorner vert Vert
-`;
-
-const textSizes =
-  "footnotesize huge Huge HUGE large Large LARGE normalsize scriptsize small Small SMALL tiny Tiny";
-
-const operators = `
-arccos arcsin arctan arg cos cosh cot coth csc deg dim exp hom ker lg ln log
-sec sin sinh tan tanh varinjlim varliminf varlimsup varprojlim
-`;
-
-const symbols = `
-aleph allowbreak alpha amalg And angle approx approxeq ast asymp backepsilon
-backprime backsim backsimeq barwedge Bbbk because beta beth between bigcap
-bigcirc bigcup bigodot bigoplus bigotimes bigsqcup bigstar bigtriangledown
-bigtriangleup biguplus bigvee bigwedge blacklozenge blacksquare blacktriangle
-blacktriangledown blacktriangleleft blacktriangleright bot bowtie Box boxdot
-boxminus boxplus boxtimes break bullet Bumpeq bumpeq Cap cap cdot cdotp cdots
-centerdot checkmark chi circ circeq circlearrowleft circlearrowright circledast
-circledcirc circleddash circledR circledS clubsuit colon complement cong coprod
-Cup cup curlyeqprec curlyeqsucc curlyvee curlywedge curvearrowleft
-curvearrowright daleth dashleftarrow dashrightarrow dashv ddots Delta delta det
-diagdown diagup Diamond diamond diamondsuit digamma div divideontimes Doteq
-doteq doteqdot dotplus dotsb dotsc dotsi dotsm dotso doublebarwedge doublecap
-doublecup downdownarrows downharpoonleft downharpoonright ell emptyset epsilon
-eqcirc eqsim eqslantgtr eqslantless equiv eta eth exists fallingdotseq Finv flat
-forall frown Game Gamma gamma gcd ge geq geqq geqslant gets gg ggg gggtr gimel
-gnapprox gneq gneqq gnsim gtrapprox gtrdot gtreqless gtreqqless gtrless gtrsim
-gvertneqq hbar heartsuit hookleftarrow hookrightarrow hslash iddots idotsint iff
-iiiint iiint iint Im imath impliedby implies in inf infty injlim int intercal
-intop iota jmath Join kappa Lambda lambda land LaTeX ldotp le leadsto Leftarrow
-leftarrow leftarrowtail leftharpoondown leftharpoonup leftleftarrows
-Leftrightarrow leftrightarrow leftrightarrows leftrightharpoons
-leftrightsquigarrow leftthreetimes leq leqq leqslant lessapprox lessdot
-lesseqgtr lesseqqgtr lessgtr lesssim lhd lim liminf limsup ll Lleftarrow lll
-llless lnapprox lneq lneqq lnot lnsim Longleftarrow longleftarrow
-Longleftrightarrow longleftrightarrow longmapsto Longrightarrow longrightarrow
-looparrowleft looparrowright lor lozenge Lsh ltimes lvertneqq maltese mapsto max
-measuredangle mhchemBondDTD mhchemBondTD mhchemBondTDD mhchemleftarrow
-mhchemleftrightarrow mhchemlongleftarrow mhchemlongleftrightarrow
-mhchemlongleftrightarrows mhchemlongLeftrightharpoons mhchemlongrightarrow
-mhchemlongRightleftharpoons mhchemlongrightleftharpoons mhchemrightarrow mho mid
-min models mp mu multimap nabla natural ncong ne nearrow neg negmedspace
-negthickspace neq nexists ngeq ngeqq ngeqslant ngtr ni nLeftarrow nleftarrow
-nLeftrightarrow nleftrightarrow nleq nleqq nleqslant nless nmid nobreakspace
-notChar notin nparallel nprec npreceq nRightarrow nrightarrow nshortmid
-nshortparallel nsim nsubseteq nsubseteqq nsucc nsucceq nsupseteq nsupseteqq
-ntriangleleft ntrianglelefteq ntriangleright ntrianglerighteq nu nVDash nVdash
-nvDash nvdash nwarrow odot oiiint oiint oint ointop Omega omega omicron ominus
-oplus oslash otimes owns parallel partial perp Phi phi Pi pi pitchfork pm Pr
-prec precapprox preccurlyeq preceq precnapprox precneqq precnsim precsim prime
-prod projlim propto Psi psi Re restriction rhd rho Rightarrow rightarrow
-rightarrowtail rightharpoondown rightharpoonup rightleftarrows rightleftharpoons
-rightrightarrows rightsquigarrow rightthreetimes risingdotseq Rrightarrow Rsh
-rtimes searrow setminus sharp shortmid shortparallel Sigma sigma sim simeq
-smallfrown smallint smallsetminus smallsmile smile space spadesuit
-sphericalangle sqcap sqcup sqsubset sqsubseteq sqsupset sqsupseteq square star
-strut Subset subset subseteq subseteqq subsetneq subsetneqq succ succapprox
-succcurlyeq succeq succnapprox succneqq succnsim succsim sum sup Supset supset
-supseteq supseteqq supsetneq supsetneqq surd swarrow tau TeX therefore Theta
-theta thickapprox thicksim times to top triangle triangledown triangleleft
-trianglelefteq triangleq triangleright trianglerighteq tripledash
-twoheadleftarrow twoheadrightarrow unlhd unrhd upharpoonleft upharpoonright
-uplus Upsilon upsilon upuparrows varDelta varepsilon varGamma varkappa varLambda
-varnothing varOmega varPhi varphi varPi varpi varpropto varPsi varrho varSigma
-varsigma varsubsetneq varsubsetneqq varsupsetneq varsupsetneqq varTheta vartheta
-vartriangle vartriangleleft vartriangleright varUpsilon varXi Vdash vDash vdash
-vee veebar Vvdash wedge wp wr Xi xi yen zeta
-`;
-
-const unary = `
-acute bar boldsymbol boxed Bra breve check ddddot dddot ddot dot grave hat Ket
-leftroot mathbb mathbf mathbfcal mathbffrak mathbfit mathbfscr mathbfsf mathbfsfit
-mathbfsfup mathbfup mathbin mathcal mathclose mathfrak mathinner mathit
-mathnormal mathopen mathord mathpunct mathrel mathring mathrm mathscr mathsf
-mathsfit mathsfup mathtt mathup mod overbrace overleftarrow overleftrightarrow
-overline overparen overrightarrow pmod pod symbb symbf symbfcal symbffrak
-symbfit symbfscr symbfsf symbfsfit symbfsfup symbfup symcal symfrak symit
-symnormal symrm symscr symsf symsfit symsfup symtt symup tilde underbrace
-underleftarrow underleftrightarrow underparen underrightarrow uproot vbox vcenter vec
-vtop widehat widetilde
-`;
-
-const commandWords = {
-  textSymbol: textSymbols,
-  textDelimiter: textDelimiters,
-  textFont: "bf cal it mit oldstyle rm sf tt",
-  textSize: textSizes,
-  delimiter: "backslash gt lt",
-  style: "displaystyle not scriptscriptstyle scriptstyle textstyle",
-  nonscript: "nonscript",
-  notag: "nonumber notag",
-  scriptless: "badbreak dots goodbreak nobreak",
-  operator: operators,
-  symbol: symbols,
-  genfrac: "genfrac",
-  frac: "frac",
-  fraction: "binom dbinom dfrac tbinom tfrac",
-  cfrac: "cfrac",
-  sqrt: "sqrt",
-  over: "over",
-  atop: "atop brace brack choose",
-  above: "above",
-  overwithdelims: "atopwithdelims overwithdelims",
-  abovewithdelims: "abovewithdelims",
-  unary,
-  textUnary: `
-Bbb bra frak hphantom ket llap phantom pmb rlap underline vphantom
-`,
-  smash: "smash",
-  cancel: "bcancel cancel xcancel",
-  cancelto: "cancelto",
-  arrow: `
-mhchemxleftarrow mhchemxleftrightarrow mhchemxleftrightarrows
-mhchemxLeftrightharpoons mhchemxrightarrow mhchemxrightleftharpoons
-mhchemxRightleftharpoons xleftarrow xlongequal xmapsto xrightarrow xtofrom
-xtwoheadleftarrow xtwoheadrightarrow
-`,
-  skew: "skew",
-  binary: "Ketbra mathtip overset stackbin stackrel underset",
-  ketbra: "ketbra",
-  ternary: "overunderset sideset",
-  mathchoice: "mathchoice",
-  mathop: "mathop",
-  operatorname: "operatorname",
-  braket: "braket set",
-  Braket: "Braket",
-  Set: "Set",
-  left: "left",
-  right: "right",
-  middle: "middle",
-  big: `
-big Big bigg Bigg biggl Biggl biggm Biggm biggr Biggr bigl Bigl bigm Bigm bigr
-Bigr
-`,
-  def: "def",
-  newcommand: "newcommand renewcommand",
-  DeclareMathOperator: "DeclareMathOperator",
-  let: "let",
-  newenvironment: "newenvironment renewenvironment",
-  newcolumntype: "newcolumntype",
-  Newextarrow: "Newextarrow",
-  text: "text",
-  textBox: "fbox hbox mbox",
-  textStyle: "textbf textit textnormal textrm textsf texttt textup",
-  tag: "tag",
-  makebox: "framebox makebox",
-  parbox: "parbox",
-  verb: "verb",
-  matrix: "array displaylines eqalign eqalignno leqalignno matrix pmatrix",
-  cases: "cases",
-  substack: "substack",
-  hline: "hdashline hline shoveleft shoveright",
-  breakAlign: "breakAlign",
-  hfil: "hfil hfill hfilll",
-  limits: "limits nolimits",
-  root: "root",
-  buildrel: "buildrel",
-  ref: "eqref ref",
-  label: "label",
-  require: "require",
-  ce: "ce pu",
-  bbox: "bbox",
-  enclose: "enclose",
-  color: "color",
-  textcolor: "textcolor",
-  attribute: "class cssId data href style",
-  definecolor: "definecolor",
-  colorbox: "colorbox",
-  fcolorbox: "fcolorbox",
-  texttip: "texttip",
-  mmlToken: "mmlToken",
-  toggle: "toggle",
-  proofStyle: `
-alwaysDashedLine alwaysNoLine alwaysRootAtBottom alwaysRootAtTop
-alwaysSingleLine alwaysSolidLine dashedLine noLine rootAtBottom rootAtTop
-singleLine solidLine
-`,
-  proofText: `
-AXC AxiomC BIC BinaryInfC LeftLabel LL QuaternaryInfC QuinaryInfC RightLabel
-RL TIC TrinaryInfC UIC UnaryInfC
-`,
-  proofSequent: "Axiom BinaryInf QuaternaryInf QuinaryInf TrinaryInf UnaryInf",
-  spacing: "hskip hspace kern mkern mskip mspace",
-  arrowLength: "minCDarrowheight minCDarrowwidth",
-  hsize: "hsize",
-  raise: "lower moveleft moveright raise",
-  rule: "rule",
-  Rule: "Rule Space",
-  char: "char",
-  unicode: "unicode",
-  U: "U",
-};
 
 const environments = {
   rows: `
@@ -237,52 +37,39 @@ const environmentContents = {
     seq(option($), field("argument", $._count_argument), optional($._rows)),
   body: ($) => body($),
   indented: ($) => {
-    const length = field(
-      "option",
-      alias($.dimension_option, $.optional_argument),
-    );
+    const length = alias($.dimension_option, $.optional_argument);
     return seq(
-      optional(seq(length, optional(seq(length, optional(length))))),
-      field("argument", $._alignment_argument),
+      upToThree(field("option", length)),
+      field(
+        "argument",
+        choice(alias($.alignment_group, $.group), alias(/[lcr]/, $.letter)),
+      ),
       body($),
     );
   },
 };
 
-function commandWord($, key) {
-  return /\s/.test(commandWords[key]) ? $[`_name_${key}`] : `\\${key}`;
-}
-
 function name($, key) {
-  return field("name", alias(commandWord($, key), $.command_name));
+  return field("name", alias($[`control_${key}`], $.command_name));
 }
 
-const wordRules = Object.fromEntries(
-  Object.entries(commandWords)
-    .filter(([, words]) => /\s/.test(words))
-    .map(([key, words]) => [
-      `_name_${key}`,
-      () =>
-        token(
-          choice(
-            ...words
-              .trim()
-              .split(/\s+/)
-              .map((word) => `\\${word}`),
-          ),
-        ),
-    ]),
+function control($, start, body) {
+  return seq(alias(start, "\\"), field("name", alias(body, $.control_name)));
+}
+
+const wordStarts = Object.entries(starts).flatMap(([start, groups]) =>
+  Object.keys(groups).map((key) => [key, start]),
 );
 
-function reservedWords($) {
-  return [
-    ...Object.keys(commandWords).map((key) => commandWord($, key)),
-    "\\begin",
-    "\\end",
-    "\\cr",
-    "\\newline",
-    $._fCenter,
-  ];
+const wordRules = Object.fromEntries(
+  wordStarts.map(([key, start]) => [
+    `control_${key}`,
+    ($) => control($, $[start], $[`_word_${key}`]),
+  ]),
+);
+
+function upToThree(rule) {
+  return optional(seq(rule, optional(seq(rule, optional(rule)))));
 }
 
 function adjacent(rule) {
@@ -297,37 +84,19 @@ function rawDigit($) {
   return alias(/[0-9]/, $.digits);
 }
 
-function letter($) {
-  return choice($.letter, alias($.direction_letter, $.letter));
-}
-
 function symbol($) {
-  return choice($.symbol, alias($.special_symbol, $.symbol));
-}
-
-function controlSequence($) {
   return choice(
-    $.control_sequence,
-    alias($.special_control_sequence, $.control_sequence),
+    $.symbol,
+    // Share parser states across row boundaries.
+    alias(
+      choice($._bracket_close, $._bar, $._arrow_start, $._special_symbol),
+      $.symbol,
+    ),
   );
-}
-
-function strayToggleEnd($) {
-  return alias($.stray_toggle_end, $.control_sequence);
 }
 
 function rawControl($, node) {
-  return choice(
-    alias(reserved("raw", $.control_sequence), node),
-    alias(
-      choice(
-        /\\[ -@\x5b-`{-~\n\r\u00a0‘’]/,
-        $._special_escape,
-        $._final_backslash,
-      ),
-      node,
-    ),
-  );
+  return alias(choice($.raw_control, $._final_backslash), node);
 }
 
 function macroName($) {
@@ -336,9 +105,16 @@ function macroName($) {
 
 function columnCharacter($) {
   return choice(
-    letter($),
+    $.letter,
     rawDigit($),
     alias(/[!"$&'’()*+,\-./:;<=>?@^_`|~]/, $.symbol),
+  );
+}
+
+function rawCharacter($, node) {
+  return alias(
+    choice(/[!-$&-Z\x5b\]-z|~’]/, $._special_symbol, $._argument_percent),
+    node,
   );
 }
 
@@ -346,18 +122,23 @@ function rawAtom($) {
   return choice(
     rawControl($, $.control_sequence),
     columnCharacter($),
-    alias(choice($._bracket_open, $._special_symbol), $.symbol),
+    alias(choice("[", $._special_symbol), $.symbol),
   );
 }
 
 function atoms($) {
   return [
-    letter($),
+    $.letter,
     symbol($),
-    $.builtin,
-    controlSequence($),
-    strayToggleEnd($),
+    builtin($),
+    $.control_sequence,
     $.group,
+    ...constructs($),
+  ];
+}
+
+function constructs($) {
+  return [
     $.delimited_expression,
     $.sized_delimiter,
     $.fraction,
@@ -377,41 +158,110 @@ function atoms($) {
   ];
 }
 
+function blocks($) {
+  return [
+    alias($.operator_command, $.command),
+    alias($.raise_command, $.dimension_command),
+    $.matrix_command,
+    $.environment,
+    $.unknown_environment,
+  ];
+}
+
+function definitions($) {
+  return [
+    $.macro_definition,
+    $.alias_definition,
+    $.environment_definition,
+    $.column_definition,
+    $.arrow_definition,
+    alias($.tag_command, $.text_command),
+    alias($.color_definition, $.attribute_command),
+    alias($.width_command, $.dimension_command),
+    $.require_command,
+  ];
+}
+
+function measuredInfixes($) {
+  return [
+    seq(name($, "above"), $._length),
+    seq(name($, "overwithdelims"), $._delimiter, $._delimiter),
+    seq(name($, "abovewithdelims"), $._delimiter, $._delimiter, $._length),
+  ];
+}
+
+function symbolWords($) {
+  return [
+    $.control_symbol,
+    $.control_textSymbol,
+    $.control_delimiter,
+    $.control_textDelimiter,
+  ];
+}
+
+function builtin($) {
+  return alias(
+    choice(
+      ...symbolWords($),
+      $.spacing_symbol,
+      $.math_symbol,
+      $._shared_escape,
+      $._brace_escape,
+      $._final_backslash,
+    ),
+    $.builtin,
+  );
+}
+
+function bareBuiltins($) {
+  return [
+    $.control_operator,
+    $.control_scriptless,
+    $.control_style,
+    $.control_notag,
+    $.control_fCenter,
+    $.control_textFont,
+    $.control_textSize,
+    $.control_nonscript,
+  ];
+}
+
 function bareArguments($) {
   return [
-    letter($),
+    $.letter,
     digit($),
     symbol($),
-    $.builtin,
-    alias(
-      choice(
-        $._name_operator,
-        $._name_scriptless,
-        $._name_style,
-        $._name_notag,
-        $._fCenter,
-        $._name_textFont,
-        $._name_textSize,
-        "\\nonscript",
-      ),
-      $.builtin,
-    ),
-    controlSequence($),
+    builtin($),
+    alias(choice(...bareBuiltins($)), $.builtin),
+    $.control_sequence,
     alias($.percent, $.comment),
     alias($.bare_primes, $.scripted_expression),
     alias($.bare_infix, $.infix),
   ];
 }
 
-function textControl($) {
-  return choice(
-    reserved("text", $.control_sequence),
-    alias(choice(/\\[+\-0-9?@]/, $._special_escape), $.control_sequence),
+function textBuiltin($) {
+  return alias(
+    choice(
+      $.control_textSymbol,
+      $.control_textDelimiter,
+      $.text_font,
+      $.control_textSize,
+      $.spacing_symbol,
+      $._shared_escape,
+      $._brace_escape,
+      $._final_backslash,
+    ),
+    $.text_builtin,
   );
 }
 
+function textControl($) {
+  return alias($.text_control, $.control_sequence);
+}
+
 function leadingScripts($) {
-  return alias($.leading_scripts, $.scripted_expression);
+  return alias($._scripts, $.scripted_expression);
 }
 
 function run($) {
@@ -428,13 +278,13 @@ function body($, first = $._run) {
   return seq(optional(first), repeat(nextLine($)), optional($._infix_part));
 }
 
-function wordArgument($, key, separator) {
+function wordArgument($, key, start) {
   return seq(
     name($, key),
-    $._word_argument_start,
+    start,
     optional($._ignored_space),
     body($),
-    field("separator", alias(separator, $.command_name)),
+    field("separator", alias($.separator_control, $.command_name)),
   );
 }
 
@@ -446,20 +296,39 @@ function value($, role) {
   return field(role, $._value_argument);
 }
 
-function braceOpening(external) {
-  return field("opening", choice("{", alias(external, "{")));
+function enclosed(opening, content, closing) {
+  return seq(field("opening", opening), content, field("closing", closing));
 }
 
-function braceClosing(external) {
-  return field("closing", choice("}", alias(external, "}")));
+function range($, open, opening, content, closing) {
+  return enclosed(
+    alias(open, opening),
+    content,
+    alias($._range_close, closing),
+  );
+}
+
+function braces($, open, content) {
+  return enclosed(alias(open, "{"), content, alias($._group_close, "}"));
 }
 
 function optionOpening() {
-  return field("opening", alias(token(prec(1, "[")), "["));
+  return alias(token(prec(1, "[")), "[");
 }
 
-function optionClosing($) {
-  return field("closing", alias($._option_close, "]"));
+function brackets($, opening, content) {
+  return choice(
+    enclosed(opening, content, alias($._bracket_close, "]")),
+    enclosed(opening, blank(), adjacent("]")),
+  );
+}
+
+function innerGroup($, content) {
+  return seq(
+    field("opening", alias($._group_open, "{")),
+    content,
+    choice(field("closing", alias($._group_close, "}")), $._implicit_close),
+  );
 }
 
 function comment($) {
@@ -483,6 +352,25 @@ function script($, head) {
   );
 }
 
+function replacement($) {
+  return repeat(
+    choice(
+      $._replacement,
+      alias(choice($._bracket_close, $._literal_close), $.symbol),
+    ),
+  );
+}
+
+function textContent($) {
+  return repeat(choice($._text_element, alias($._row_break, $.text_builtin)));
+}
+
+function labelledArrow($, open, mark) {
+  const label = seq(optional($._ignored_space), optional($.arrow_label));
+  const next = alias($._range_close, mark);
+  return seq(alias(open, mark), label, next, label, next);
+}
+
 function row($, separator) {
   const next = seq(separator, optional($.cell));
   return choice($.cell, seq(optional($.cell), repeat1(next)));
@@ -495,16 +383,22 @@ function rows($, row) {
 
 export default grammar({
   name: "mathjax",
-  word: ($) => $.control_sequence,
-  reserved: {
-    global: ($) => reservedWords($),
-    text: ($) => [...reservedWords($), $._name_textOnly],
-    raw: () => [],
-  },
   extras: ($) => [new RegExp(`${characterClass(spaces)}+`, "u"), $.comment],
   externals: ($) => [
     $._special_symbol,
-    $._special_escape,
+    ...Object.keys(starts)
+      .filter((key) => key !== "_backslash")
+      .map((token) => $[token]),
+    $._raw_symbol,
+    $._unknown_symbol,
+    $._text_symbol,
+    $._spacing_symbol,
+    $._math_symbol,
+    $._accent_symbol,
+    $._symbol_name,
+    $._double_bar,
+    $._shared_escape,
+    $._brace_escape,
     $._special_name,
     $._target_name,
     $._final_backslash,
@@ -515,16 +409,23 @@ export default grammar({
     $._comment_open,
     $.comment_text,
     $._argument_percent,
-    $._argument_open,
-    $._argument_close,
-    $._option_close,
-    $._dollar_close,
-    $._parenthesis_close,
-    $._word_argument_start,
-    $._root_separator,
-    $._relation_separator,
     $._group_open,
+    $._argument_open,
+    $._dollar_open,
+    $._option_open,
+    $._parenthesis_open,
+    $._root_start,
+    $._relation_start,
+    $._cell_start,
+    $._left_open,
+    $._right_open,
+    $._up_open,
+    $._down_open,
+    $._sequent_open,
+    $._cell_word,
     $._group_close,
+    $._implicit_close,
+    $._range_close,
     $._literal_open,
     $._literal_close,
     $._arrow_start,
@@ -542,96 +443,70 @@ export default grammar({
     $.verbatim_text,
     $._verb_close,
     $.character,
+    $.letter,
+    $._text_word,
+    $._word,
+    ...wordStarts.map(([key]) => $[`_word_${key}`]),
     $._unexpected,
   ],
   rules: {
-    // Keep group second so the generator merges list states.
     formula: ($) => body($, run($)),
-    group: ($) =>
-      seq(braceOpening($._group_open), body($), braceClosing($._group_close)),
-    letter: () => /[B-UW-Za-z]/,
-    direction_letter: ($) => prec(-1, choice($._letter_a, $._letter_v)),
-    symbol: () => /[!"()*+,\-./:;=?@`~]/,
-    special_symbol: ($) =>
-      prec(
-        -1,
-        choice(
-          $._bracket_open,
-          $._bracket_close,
-          $._dollar,
-          $._less,
-          $._greater,
-          $._bar,
-          $._arrow_start,
-          $._special_symbol,
-        ),
-      ),
-    _letter_a: () => /A/,
-    _letter_v: () => /V/,
-    _bracket_open: () => /\x5b/,
+    group: ($) => braces($, $._group_open, body($)),
+    letter: () => /[A-Za-z]/,
+    symbol: () => /[!"$()*+,\-./:;<=>?@\x5b`~]/,
     _bracket_close: () => /\]/,
-    _dollar: () => /\$/,
-    _less: () => /</,
-    _greater: () => />/,
     _bar: () => /\|/,
-    _double_bar: () => /\\\|/,
-    _double_backslash: () => /\\\\/,
-    _endtoggle: () => /\\endtoggle/,
-    _fCenter: () => /\\fCenter/,
-    _shared_escape: () => /\\[ !#$%&,:;>_\n\r]/,
-    _brace_escape: () => /\\[{}]/,
-    builtin: ($) =>
+    _backslash: () => /\\/,
+    _row_break: () => /\\\\/,
+    control_sequence: ($) =>
       choice(
-        $._name_symbol,
-        $._name_textSymbol,
-        $._name_delimiter,
-        $._name_textDelimiter,
-        $._shared_escape,
-        $._brace_escape,
-        $._double_bar,
-        /\\[*\u00a0]/,
-        $._final_backslash,
+        control($, $._command_start, $._word),
+        control($, $._unknown_symbol, $._symbol_name),
       ),
-    special_control_sequence: ($) =>
-      prec(-1, choice(/\\["'‘’()+\-./0-9<=?@\x5b\]^`~]/, $._special_escape)),
-    stray_toggle_end: ($) => $._endtoggle,
-    stray_center: ($) => prec(-1, $._fCenter),
+    text_font: ($) => control($, $._command_start, $._word_textFont),
+    text_control: ($) =>
+      choice(
+        control($, $._command_start, $._text_word),
+        control($, $._text_symbol, $._symbol_name),
+      ),
+    raw_control: ($) =>
+      choice(
+        control($, $._backslash, adjacent(/[A-Za-z]+/)),
+        control($, $._raw_symbol, $._symbol_name),
+      ),
+    spacing_symbol: ($) => control($, $._spacing_symbol, $._symbol_name),
+    math_symbol: ($) => control($, $._math_symbol, $._symbol_name),
+    accent_symbol: ($) => control($, $._accent_symbol, $._symbol_name),
+    separator_control: ($) =>
+      control(
+        $,
+        $._range_close,
+        token.immediate(prec(-1, choice("of", "over", "fCenter"))),
+      ),
     digits: () => /[0-9]+/,
     _item: ($) =>
       choice(
         ...atoms($),
         $.number,
-        alias($._name_operator, $.builtin),
-        alias($.operator_command, $.command),
-        alias($.raise_command, $.dimension_command),
-        $.matrix_command,
-        $.environment,
-        $.unknown_environment,
+        alias($.control_operator, $.builtin),
+        ...blocks($),
       ),
     _style_declaration: ($) =>
       choice(
-        alias(choice($._name_style, $._name_textSize), $.builtin),
+        alias(choice($.control_style, $.control_textSize), $.builtin),
         alias($.color_command, $.attribute_command),
       ),
     _plain_declaration: ($) =>
       choice(
         $._annotation,
-        alias($._name_textFont, $.builtin),
+        alias($.control_textFont, $.builtin),
         alias($.fill_command, $.alignment_command),
-        $.macro_definition,
-        $.alias_definition,
-        $.environment_definition,
-        $.column_definition,
-        $.arrow_definition,
-        alias($.tag_command, $.text_command),
-        alias($.color_definition, $.attribute_command),
-        alias($.width_command, $.dimension_command),
-        $.require_command,
+        ...definitions($),
       ),
     _annotation: ($) =>
       choice(
-        alias($._name_notag, $.builtin),
-        alias($.stray_center, $.builtin),
+        alias($.control_notag, $.builtin),
+        alias($.control_fCenter, $.builtin),
         alias($.label_command, $.reference),
         alias($.arrow_length_command, $.dimension_command),
       ),
@@ -643,7 +518,7 @@ export default grammar({
           choice(
             $._style_declaration,
             $.proof_command,
-            alias(choice($._name_scriptless, "\\nonscript"), $.builtin),
+            alias(choice($.control_scriptless, $.control_nonscript), $.builtin),
             alias($.open_command, $.command),
             alias($.open_raise_command, $.dimension_command),
           ),
@@ -654,7 +529,7 @@ export default grammar({
           optional(
             choice(
               leadingScripts($),
-              alias($.leading_limits, $.scripted_expression),
+              alias($._limited_scripts, $.scripted_expression),
             ),
           ),
         ),
@@ -662,49 +537,38 @@ export default grammar({
     _elements: ($) => prec.left(repeat1($._element)),
     _run: ($) => run($),
     _infix_part: ($) => prec.left(seq($.infix, optional($._run))),
-    _line_end: ($) => seq(optional($._infix_part), $._break),
-    _argument: ($) => choice($._toggle_argument, strayToggleEnd($)),
-    _toggle_argument: ($) =>
+    _line_end: ($) =>
+      seq(
+        optional($._infix_part),
+        choice($.line_break, alias($.scripted_break, $.scripted_expression)),
+      ),
+    _argument: ($) =>
       choice(
         alias($.argument_group, $.group),
         ...bareArguments($),
         alias($.bare_line_break, $.line_break),
       ),
-    argument_group: ($) =>
-      seq(
-        braceOpening($._argument_open),
-        body($),
-        braceClosing($._argument_close),
-      ),
+    argument_group: ($) => braces($, $._argument_open, body($)),
     percent: ($) => alias($._argument_percent, "%"),
     bare_primes: ($) => alias($._prime, $.primes),
     bare_infix: ($) => choice(name($, "over"), name($, "atop")),
     bare_line_break: ($) =>
-      alias(choice($._double_backslash, "\\newline"), $.row_separator),
-    optional_argument: ($) => seq(optionOpening(), body($), optionClosing($)),
-    _lower_script: ($) =>
-      prec.right(seq($.subscript, repeat($.limit_modifier))),
+      alias(choice($._row_break, $.control_newline), $.row_separator),
+    optional_argument: ($) => range($, $._option_open, "[", body($), "]"),
+    _lower_script: ($) => seq($.subscript, repeat($.limit_modifier)),
     _upper_script: ($) =>
-      prec.right(
-        choice(
-          repeat1($._primes),
-          seq(repeat($._primes), $.superscript, repeat($.limit_modifier)),
-        ),
+      choice(
+        repeat1($._primes),
+        seq(repeat($._primes), $.superscript, repeat($.limit_modifier)),
       ),
     _primes: ($) => seq($.primes, optional($._ignored_space)),
     _scripts: ($) =>
-      prec.right(
-        choice(
-          seq($._lower_script, optional($._upper_script)),
-          seq($._upper_script, optional($._lower_script)),
-        ),
+      choice(
+        seq($._lower_script, optional($._upper_script)),
+        seq($._upper_script, optional($._lower_script)),
       ),
     scripted_expression: ($) => scripted($, $._item),
     scripted_break: ($) => scripted($, $.line_break),
-    _break: ($) =>
-      prec.right(
-        choice($.line_break, alias($.scripted_break, $.scripted_expression)),
-      ),
     leading_script: ($) =>
       prec.right(
         choice(
@@ -712,29 +576,28 @@ export default grammar({
           seq(repeat($._primes), choice($.subscript, $.superscript)),
         ),
       ),
-    leading_scripts: ($) => $._scripts,
-    leading_limits: ($) => $._limited_scripts,
     _limited_scripts: ($) =>
-      prec.right(seq(repeat1($.limit_modifier), optional($._scripts))),
+      seq(repeat1($.limit_modifier), optional($._scripts)),
     subscript: ($) => script($, $._subscript_head),
     superscript: ($) => script($, $._superscript_head),
     _subscript_head: ($) => seq("_", optional($._ignored_space)),
     _superscript_head: ($) => seq("^", optional($._ignored_space)),
     _script_prefix: ($) =>
-      repeat1(choice($._annotation, alias($.leading_comment, $.comment))),
+      repeat1(
+        choice(
+          $._annotation,
+          $.limit_modifier,
+          alias($.leading_comment, $.comment),
+        ),
+      ),
     _script_argument: ($) =>
-      choice(...atoms($), digit($), alias($.leading_decimal, $.number)),
+      choice(...atoms($), digit($), alias($._leading_decimal, $.number)),
     _detached_argument: ($) => choice(...atoms($), $.number),
     primes: () => /['’]+/,
     limit_modifier: ($) => name($, "limits"),
     infix: ($) =>
-      choice(
-        name($, "over"),
-        name($, "atop"),
-        seq(name($, "above"), $._length),
-        seq(name($, "overwithdelims"), $._delimiter, $._delimiter),
-        seq(name($, "abovewithdelims"), $._delimiter, $._delimiter, $._length),
-      ),
+      choice(name($, "over"), name($, "atop"), ...measuredInfixes($)),
+    measured_infix: ($) => choice(...measuredInfixes($)),
     fraction: ($) =>
       seq(
         $._fraction_head,
@@ -756,14 +619,13 @@ export default grammar({
       ),
     radical: ($) =>
       seq(
-        $._radical_head,
+        name($, "sqrt"),
+        optional(field("index", $.optional_argument)),
         field(
           "radicand",
           choice($._argument, alias($.radicand_fraction, $.fraction)),
         ),
       ),
-    _radical_head: ($) =>
-      seq(name($, "sqrt"), optional(field("index", $.optional_argument))),
     radicand_fraction: ($) =>
       seq(
         name($, "frac"),
@@ -771,10 +633,29 @@ export default grammar({
         field("denominator", $._argument),
       ),
     indexed_root: ($) => seq($._root_head, field("radicand", $._argument)),
-    _root_head: ($) => wordArgument($, "root", $._root_separator),
+    _root_head: ($) => wordArgument($, "root", $._root_start),
     relation: ($) => seq($._relation_head, field("base", $._argument)),
-    _relation_head: ($) => wordArgument($, "buildrel", $._relation_separator),
-    command: ($) => seq($._command_head, field("argument", $._argument)),
+    _relation_head: ($) => wordArgument($, "buildrel", $._relation_start),
+    command: ($) =>
+      choice(
+        seq($._command_head, field("argument", $._argument)),
+        seq(name($, "mod"), field("argument", $._modulus)),
+      ),
+    _modulus: ($) =>
+      choice(
+        $._argument,
+        ...constructs($),
+        ...blocks($),
+        ...definitions($),
+        alias($.color_command, $.attribute_command),
+        alias($.label_command, $.reference),
+        alias($.arrow_length_command, $.dimension_command),
+        alias($.fill_command, $.alignment_command),
+        alias($.open_command, $.command),
+        alias($.open_raise_command, $.dimension_command),
+        alias($.measured_infix, $.infix),
+        $.proof_command,
+      ),
     _command_head: ($) => {
       const argument = field("argument", $._argument);
       return choice(
@@ -804,12 +685,12 @@ export default grammar({
         ),
         seq($._braket_head, $._following_item),
         seq(
-          name($, "Braket"),
+          name($, "autoBraket"),
           optional($._ignored_space),
           field("argument", alias($.braket_group, $.group)),
         ),
         seq(
-          name($, "Set"),
+          name($, "autoSet"),
           optional($._ignored_space),
           field("argument", alias($.set_group, $.group)),
         ),
@@ -818,31 +699,26 @@ export default grammar({
       prec(
         -1,
         seq(
-          choice(name($, "braket"), name($, "Braket"), name($, "Set")),
+          choice(name($, "braket"), name($, "autoBraket"), name($, "autoSet")),
           optional($._ignored_space),
         ),
       ),
     open_command: ($) => seq($._braket_head, $._open_item),
     braket_group: ($) =>
-      seq($._braket_group_head, braceClosing($._group_close)),
+      seq($._braket_group_head, field("closing", alias($._group_close, "}"))),
     _braket_group_head: ($) =>
-      prec(
-        1,
-        seq(
-          braceOpening($._group_open),
-          body($),
-          repeat(seq($._separator, body($))),
-        ),
+      seq(
+        field("opening", alias($._group_open, "{")),
+        body($),
+        repeat(seq($._separator, body($))),
       ),
-    set_group: ($) => seq($._set_group_head, braceClosing($._group_close)),
+    set_group: ($) =>
+      seq($._set_group_head, field("closing", alias($._group_close, "}"))),
     _set_group_head: ($) =>
-      prec(
-        1,
-        seq(
-          braceOpening($._group_open),
-          body($),
-          optional(seq($._separator, body($))),
-        ),
+      seq(
+        field("opening", alias($._group_open, "{")),
+        body($),
+        optional(seq($._separator, body($))),
       ),
     _separator: ($) =>
       prec(1, choice(alias($._bar, $.symbol), alias($._double_bar, $.builtin))),
@@ -852,7 +728,7 @@ export default grammar({
           "argument",
           choice(
             $._item,
-            alias($._name_scriptless, $.builtin),
+            alias($.control_scriptless, $.builtin),
             alias($.leading_script, $.scripted_expression),
             $.line_break,
           ),
@@ -876,7 +752,7 @@ export default grammar({
       choice(
         $._plain_declaration,
         $.proof_command,
-        alias("\\nonscript", $.builtin),
+        alias($.control_nonscript, $.builtin),
       ),
     delimited_expression: ($) =>
       seq($._delimited_head, field("closing", $.right_delimiter)),
@@ -892,11 +768,21 @@ export default grammar({
     sized_delimiter: ($) =>
       seq(name($, "big"), choice($._delimiter, $.delimiter_group)),
     _delimiter: ($) =>
-      choice($.delimiter, controlSequence($), strayToggleEnd($)),
-    delimiter_group: ($) =>
-      seq(field("opening", "{"), $._delimiter, field("closing", "}")),
-    empty_delimiter_group: () =>
-      seq(field("opening", "{"), field("closing", "}")),
+      choice(
+        alias(
+          choice(
+            /[().<>/|\x5b\]]/,
+            $._double_bar,
+            $._brace_escape,
+            $.control_delimiter,
+            $.control_textDelimiter,
+          ),
+          $.delimiter,
+        ),
+        $.control_sequence,
+      ),
+    delimiter_group: ($) => enclosed("{", $._delimiter, "}"),
+    empty_delimiter_group: () => enclosed("{", blank(), "}"),
     _delimiter_argument: ($) =>
       choice(
         $._delimiter,
@@ -929,18 +815,14 @@ export default grammar({
     _template: ($) =>
       choice(
         $.parameter,
-        letter($),
+        $.letter,
         rawDigit($),
-        reserved("raw", $.control_sequence),
-        alias(
-          choice(/\\[ -"$-@\x5b-`|-~\n\r\u00a0‘’]/, $._special_escape),
-          $.control_sequence,
-        ),
+        alias($.raw_control, $.control_sequence),
         alias(
           choice(
             /[!"$&'’()*+,\-./:;<=>?@^_`|~]/,
             $._template_backslash,
-            $._bracket_open,
+            "[",
             $._bracket_close,
             $._literal_close,
             $._special_symbol,
@@ -995,7 +877,11 @@ export default grammar({
         field("replacement", $._replacement_argument),
       ),
     _column_definition_head: ($) =>
-      seq(name($, "newcolumntype"), value($, "target"), optional($._arity)),
+      seq(
+        name($, "newcolumntype"),
+        value($, "target"),
+        optional(field("count", $.argument_count)),
+      ),
     arrow_definition: ($) =>
       seq(
         $._arrow_definition_head,
@@ -1018,12 +904,10 @@ export default grammar({
         field("padding", $.padding_group),
       ),
     padding_group: ($) =>
-      seq(
-        field("opening", "{"),
-        $._immediate_digits,
-        adjacent(","),
-        $._immediate_digits,
-        field("closing", adjacent("}")),
+      enclosed(
+        "{",
+        seq($._immediate_digits, adjacent(","), $._immediate_digits),
+        adjacent("}"),
       ),
     _arrow_code: ($) =>
       choice(
@@ -1034,17 +918,10 @@ export default grammar({
         ),
       ),
     _macro_target: ($) =>
-      choice(
-        $.name_group,
-        macroName($),
-        alias(
-          choice(/[!-$&-Z\x5b\]-z|~’]/, $._special_symbol, $._argument_percent),
-          $.macro_name,
-        ),
-      ),
+      choice($.name_group, macroName($), rawCharacter($, $.macro_name)),
     name_group: ($) =>
-      seq(
-        field("opening", "{"),
+      enclosed(
+        "{",
         choice(
           macroName($),
           alias(
@@ -1056,38 +933,25 @@ export default grammar({
             $.macro_name,
           ),
         ),
-        field("closing", "}"),
+        "}",
       ),
-    control_group: ($) =>
-      seq(field("opening", "{"), macroName($), field("closing", "}")),
+    control_group: ($) => enclosed("{", macroName($), "}"),
     _arity: ($) =>
       seq(
         field("count", $.argument_count),
         optional(field("default", $.default_argument)),
       ),
-    argument_count: ($) =>
-      seq(
-        optionOpening(),
-        choice(
-          seq($.digits, field("closing", alias($._bracket_close, "]"))),
-          field("closing", adjacent("]")),
-        ),
-      ),
-    default_argument: ($) =>
-      seq(optionOpening(), repeat($._replacement), optionClosing($)),
+    argument_count: ($) => brackets($, optionOpening(), $.digits),
+    default_argument: ($) => range($, $._option_open, "[", replacement($), "]"),
     parameter: ($) => seq("#", alias(token.immediate(/[1-9]/), $.digits)),
     parameter_reference: ($) =>
       seq("#", alias(token.immediate(/[1-9]/), $.digits)),
-    replacement_group: ($) =>
-      seq(
-        braceOpening($._argument_open),
-        repeat(choice($._replacement, alias($._bracket_close, $.symbol))),
-        braceClosing($._argument_close),
-      ),
+    replacement_group: ($) => braces($, $._argument_open, replacement($)),
+    inner_replacement: ($) => innerGroup($, replacement($)),
     _replacement: ($) =>
       choice(
         $.parameter_reference,
-        $.replacement_group,
+        alias($.inner_replacement, $.replacement_group),
         rawAtom($),
         alias("#", $.symbol),
       ),
@@ -1119,32 +983,27 @@ export default grammar({
           choice(/[!"'’()*+,\-./0-9:;<=>?@A-Z\x5b\]`a-z|~]/, $._special_symbol),
           $.text,
         ),
-        $.text_builtin,
-        alias($.text_line_break, $.text_builtin),
+        textBuiltin($),
+        alias($._row_break, $.text_builtin),
         textControl($),
         alias($.percent, $.comment),
       ),
-    text_group: ($) =>
-      seq(
-        braceOpening($._argument_open),
-        repeat(
-          choice($._text_element, alias($.text_line_break, $.text_builtin)),
-        ),
-        braceClosing($._argument_close),
-      ),
-    _text_element: ($) =>
+    text_group: ($) => braces($, $._argument_open, textContent($)),
+    inner_text: ($) => innerGroup($, textContent($)),
+    _text_content: ($) =>
       choice(
         $.text,
-        $.text_group,
+        alias($.inner_text, $.text_group),
         $.inline_math,
         $.text_style,
         $.text_attribute,
         $.reference,
         $.character_command,
         $.dimension_command,
-        $.text_builtin,
+        textBuiltin($),
         textControl($),
       ),
+    _text_element: ($) => seq(optional($._cell_word), $._text_content),
     text_style: ($) =>
       seq($._text_style_head, field("argument", $._text_argument)),
     _text_style_head: ($) =>
@@ -1153,24 +1012,15 @@ export default grammar({
         name($, "textUnary"),
         field(
           "name",
-          alias(choice($._name_textOnly, /\\[.'‘’"`^=~]/), $.command_name),
+          alias(choice($.control_textOnly, $.accent_symbol), $.command_name),
         ),
         seq(name($, "smash"), option($)),
         seq(name($, "ketbra"), field("argument", $._text_argument)),
       ),
-    _name_textOnly: () => token(choice("\\emph", "\\u", "\\v")),
     inline_math: ($) =>
       choice(
-        seq(
-          field("opening", alias($._dollar, "$")),
-          body($),
-          field("closing", alias($._dollar_close, "$")),
-        ),
-        seq(
-          field("opening", "\\("),
-          body($),
-          field("closing", alias($._parenthesis_close, "\\)")),
-        ),
+        range($, $._dollar_open, "$", body($), "$"),
+        range($, $._parenthesis_open, "\\(", body($), "\\)"),
       ),
     verbatim: ($) =>
       seq(
@@ -1185,10 +1035,10 @@ export default grammar({
       ),
     environment: ($) =>
       seq(
-        field("begin", alias("\\begin", $.command_name)),
+        field("begin", alias($.control_begin, $.command_name)),
         "{",
         $._environment_pair,
-        "}",
+        adjacent("}"),
       ),
     _environment_pair: ($) =>
       choice(
@@ -1216,7 +1066,7 @@ export default grammar({
           seq(
             "}",
             content($),
-            field("end", alias("\\end", $.command_name)),
+            field("end", alias($.control_end, $.command_name)),
             "{",
           ),
       ]),
@@ -1224,25 +1074,19 @@ export default grammar({
     _column_argument: ($) =>
       choice(alias($.column_group, $.group), columnCharacter($)),
     column_group: ($) =>
-      seq(
-        field("opening", "{"),
+      enclosed(
+        "{",
         repeat(choice(columnCharacter($), $.replacement_group)),
-        field("closing", "}"),
+        "}",
       ),
     _count_argument: ($) => choice(alias($.count_group, $.group), rawDigit($)),
     count_group: ($) =>
-      seq(
-        field("opening", "{"),
-        optional($._immediate_digits),
-        field("closing", adjacent("}")),
-      ),
-    _alignment_argument: ($) =>
-      choice(alias($.alignment_group, $.group), alias(/[lcr]/, $.letter)),
+      enclosed("{", optional($._immediate_digits), adjacent("}")),
     alignment_group: ($) =>
-      seq(
-        field("opening", "{"),
-        repeat(alias(adjacent(/[lcr]/), $.letter)),
-        field("closing", adjacent("}")),
+      enclosed(
+        "{",
+        upToThree(alias(adjacent(/[lcr]/), $.letter)),
+        adjacent("}"),
       ),
     unknown_environment: ($) =>
       seq(
@@ -1251,64 +1095,44 @@ export default grammar({
       ),
     _unknown_environment_head: ($) =>
       seq(
-        field("begin", alias("\\begin", $.command_name)),
+        field("begin", alias($.control_begin, $.command_name)),
         field("opening", $._environment_argument),
         optional($._cell_content),
         repeat(seq(choice("&", $._row_end), optional($._cell_content))),
-        field("end", alias("\\end", $.command_name)),
+        field("end", alias($.control_end, $.command_name)),
       ),
     _environment_argument: ($) =>
       choice($.environment_name, $._bare_environment_name),
-    _bare_environment_name: ($) =>
-      alias(
-        choice(/[!-$&-Z\x5b\]-z|~’]/, $._special_symbol, $._argument_percent),
-        $.identifier,
-      ),
-    environment_name: ($) =>
-      seq(field("opening", "{"), optional($.identifier), field("closing", "}")),
+    _bare_environment_name: ($) => rawCharacter($, $.identifier),
+    environment_name: ($) => enclosed("{", optional($.identifier), "}"),
     target_name: ($) =>
-      seq(
-        field("opening", "{"),
-        optional(alias($._target_name, $.identifier)),
-        field("closing", "}"),
-      ),
+      enclosed("{", optional(alias($._target_name, $.identifier)), "}"),
     identifier: ($) =>
-      choice(token.immediate(/[ -\x5b\]-z|~\t\r\n]+/), $._special_name),
+      choice(token.immediate(/[ -\x5b\]-z|~]+/), $._special_name),
     matrix_command: ($) =>
       choice(
-        seq($._matrix_head, braceClosing($._group_close)),
+        seq(name($, "matrix"), braces($, $._group_open, optional($._rows))),
+        seq(
+          name($, "cases"),
+          braces($, $._group_open, optional(rows($, $._cases_row))),
+        ),
         seq(
           choice(name($, "matrix"), name($, "cases")),
           alias($.bare_row, $.row),
         ),
-        seq($._substack_head, braceClosing($._argument_close)),
         seq(
           name($, "substack"),
           choice(
+            braces($, $._argument_open, optional($._rows)),
             alias($.bare_argument_row, $.row),
             alias(choice($.bare_line_break, $._carriage_return), $.line_break),
           ),
         ),
       ),
-    _matrix_head: ($) =>
-      choice(
-        seq(name($, "matrix"), braceOpening($._group_open), optional($._rows)),
-        seq(
-          name($, "cases"),
-          braceOpening($._group_open),
-          optional($._cases_rows),
-        ),
-      ),
-    _substack_head: ($) =>
-      seq(
-        name($, "substack"),
-        braceOpening($._argument_open),
-        optional($._rows),
-      ),
     _rows: ($) => rows($, $.row),
     _row_end: ($) =>
       choice($.line_break, alias($._carriage_return, $.line_break)),
-    _carriage_return: ($) => alias("\\cr", $.row_separator),
+    _carriage_return: ($) => alias($.control_cr, $.row_separator),
     _cell_prefix: ($) => {
       const declaration = choice($.alignment_command, $._plain_declaration);
       return prec.right(1, seq(declaration, repeat(declaration)));
@@ -1326,44 +1150,51 @@ export default grammar({
     alignment_command: ($) =>
       choice(
         name($, "hline"),
-        seq(name($, "breakAlign"), value($, "argument")),
+        seq(name($, "breakAlign"), value($, "type"), value($, "value")),
       ),
     fill_command: ($) => name($, "hfil"),
-    _cases_rows: ($) => rows($, alias($.cases_row, $.row)),
-    cases_row: ($) =>
+    _cases_row: ($) =>
       choice(
-        $._diagram_cells,
-        seq(
-          optional($._diagram_cells),
-          "&",
-          optional(alias($.text_cell, $.cell)),
-        ),
+        alias($._diagram_cells, $.row),
+        alias($.label_row, $.row),
+        // Recovery can supply only one of two missing closers.
+        seq(alias($.text_row, $.row), optional($._range_close)),
+      ),
+    label_row: ($) =>
+      seq(optional($._diagram_cells), "&", alias($.label_cell, $.cell)),
+    text_row: ($) =>
+      seq(
+        optional($._diagram_cells),
+        "&",
+        $._cell_start,
+        optional(alias($.text_cell, $.cell)),
       ),
     _diagram_cells: ($) => row($, $.arrow),
     text_cell: ($) =>
-      prec.left(
-        choice(
-          seq(
-            choice(alias($._cell_text, $.text), $._text_element),
-            repeat($._text_element),
-          ),
-          seq(
-            choice(
-              alias($.text_label, $.text_command),
-              alias($.scripted_label, $.scripted_expression),
-            ),
-            repeat($._element),
-            optional($._infix_part),
-          ),
-        ),
+      seq(
+        choice(alias($._cell_text, $.text), $._text_element),
+        repeat($._text_element),
       ),
+    label_cell: ($) =>
+      seq(
+        choice(
+          alias($.text_label, $.text_command),
+          alias($.scripted_label, $.scripted_expression),
+        ),
+        repeat($._element),
+        optional($._infix_part),
+      ),
+    label_name: ($) => control($, $._backslash, $._word_text),
     text_label: ($) =>
-      seq(name($, "text"), field("argument", $._text_argument)),
+      seq(
+        field("name", alias($.label_name, $.command_name)),
+        field("argument", $._text_argument),
+      ),
     scripted_label: ($) => scripted($, alias($.text_label, $.text_command)),
     bare_row: ($) => choice("&", alias($.bare_cell, $.cell)),
     bare_cell: ($) =>
       choice(
-        letter($),
+        $.letter,
         digit($),
         symbol($),
         alias($.percent, $.comment),
@@ -1371,45 +1202,24 @@ export default grammar({
       ),
     bare_argument_row: ($) => choice("&", alias($.bare_argument_cell, $.cell)),
     bare_argument_cell: ($) =>
-      choice(
-        ...bareArguments($),
-        strayToggleEnd($),
-        alias($.bare_alignment, $.alignment_command),
-      ),
+      choice(...bareArguments($), alias($.bare_alignment, $.alignment_command)),
     bare_alignment: ($) => choice(name($, "hline"), name($, "hfil")),
     arrow: ($) =>
-      prec(
-        1,
-        seq(
-          $._arrow_head,
-          choice(
-            ...[
-              [$._leftward, alias($._less, "<")],
-              [$._rightward, alias($._greater, ">")],
-              [$._upward, alias($._letter_a, "A")],
-              [$._downward, alias($._letter_v, "V")],
-            ].map(([start, end]) =>
-              seq(
-                start,
-                optional($.arrow_label),
-                start,
-                optional($.arrow_label),
-                end,
-              ),
-            ),
-            "=",
-            alias($._bar, "|"),
-            ".",
-            alias($._leading_dot, "."),
-          ),
+      seq(
+        $._arrow_head,
+        choice(
+          labelledArrow($, $._left_open, "<"),
+          labelledArrow($, $._right_open, ">"),
+          labelledArrow($, $._up_open, "A"),
+          labelledArrow($, $._down_open, "V"),
+          "=",
+          alias($._bar, "|"),
+          ".",
+          alias($._leading_dot, "."),
         ),
       ),
     _arrow_head: ($) =>
       prec(1, seq(alias($._arrow_start, "@"), optional($._ignored_space))),
-    _leftward: ($) => seq(alias($._less, "<"), optional($._ignored_space)),
-    _rightward: ($) => seq(alias($._greater, ">"), optional($._ignored_space)),
-    _upward: ($) => seq(alias($._letter_a, "A"), optional($._ignored_space)),
-    _downward: ($) => seq(alias($._letter_v, "V"), optional($._ignored_space)),
     arrow_label: ($) =>
       choice(
         seq($._run, repeat(nextLine($)), optional($._infix_part)),
@@ -1418,40 +1228,29 @@ export default grammar({
       ),
     line_break: ($) =>
       choice(
-        alias("\\newline", $.row_separator),
+        alias($.control_newline, $.row_separator),
         seq(
-          alias($._double_backslash, $.row_separator),
+          alias($._row_break, $.row_separator),
           optional(token.immediate("*")),
           optional(field("option", alias($.break_option, $.optional_argument))),
         ),
       ),
-    break_option: ($) =>
-      seq(
-        field("opening", token.immediate("[")),
-        choice(
-          seq($.dimension, field("closing", alias($._bracket_close, "]"))),
-          field("closing", adjacent("]")),
-        ),
-      ),
-    dimension_option: ($) =>
-      seq(
-        optionOpening(),
-        choice(
-          seq($.dimension, field("closing", alias($._bracket_close, "]"))),
-          field("closing", adjacent("]")),
-        ),
-      ),
+    break_option: ($) => brackets($, token.immediate("["), $.dimension),
+    dimension_option: ($) => brackets($, optionOpening(), $.dimension),
     toggle: ($) =>
-      seq($._toggle_head, field("end", alias($._endtoggle, $.command_name))),
+      seq(
+        $._toggle_head,
+        field("end", alias($.control_endtoggle, $.command_name)),
+      ),
     _toggle_head: ($) =>
-      seq(name($, "toggle"), repeat(field("argument", $._toggle_argument))),
+      seq(name($, "toggle"), repeat(field("argument", $._argument))),
     reference: ($) => seq(name($, "ref"), value($, "argument")),
     label_command: ($) => seq(name($, "label"), value($, "argument")),
     require_command: ($) => seq(name($, "require"), value($, "argument")),
     chemical_expression: ($) => seq(name($, "ce"), value($, "argument")),
     value_group: ($) =>
-      seq(
-        field("opening", "{"),
+      enclosed(
+        "{",
         repeat(
           choice(
             $.value_text,
@@ -1459,16 +1258,16 @@ export default grammar({
             $.value_group,
           ),
         ),
-        field("closing", "}"),
+        "}",
       ),
     placement: ($) =>
-      seq(
-        field("opening", alias($._placement_open, "[")),
+      enclosed(
+        alias($._placement_open, "["),
         optional(alias(adjacent(/[tcb]/), $.value_text)),
-        field("closing", adjacent("]")),
+        adjacent("]"),
       ),
     value_option: ($) =>
-      seq(
+      enclosed(
         optionOpening(),
         repeat(
           choice(
@@ -1477,15 +1276,12 @@ export default grammar({
             $.value_group,
           ),
         ),
-        field("closing", alias($._bracket_close, "]")),
+        alias($._bracket_close, "]"),
       ),
     _value_argument: ($) =>
       choice(
         $.value_group,
-        alias(
-          choice(/[!-$&-Z\x5b\]-z|~’]/, $._special_symbol, $._argument_percent),
-          $.value_text,
-        ),
+        rawCharacter($, $.value_text),
         rawControl($, $.control_sequence),
       ),
     attribute_command: ($) =>
@@ -1549,12 +1345,12 @@ export default grammar({
         ),
       ),
     sequent: ($) =>
-      seq($._sequent_head, field("closing", alias($._dollar_close, "$"))),
+      seq($._sequent_head, field("closing", alias($._range_close, "$"))),
     _sequent_head: ($) =>
       seq(
-        field("opening", alias($._dollar, "$")),
+        field("opening", alias($._sequent_open, "$")),
         body($),
-        field("separator", alias($._fCenter, $.command_name)),
+        field("separator", alias($.separator_control, $.command_name)),
         body($),
       ),
     dimension: ($) => seq($._dimension_number, $.unit),
@@ -1587,7 +1383,7 @@ export default grammar({
       choice(
         name($, "spacing"),
         seq(name($, "rule"), option($), $._length),
-        seq(name($, "Rule"), $._length, $._length),
+        seq(name($, "ruleWithDepth"), $._length, $._length),
       ),
     width_command: ($) => seq($._width_head, $._length),
     _width_head: ($) => seq(name($, "hsize"), optional("=")),
@@ -1634,7 +1430,7 @@ export default grammar({
         $.digits,
         seq('"', alias(adjacent(/[0-9A-F]+/), $.digits)),
         seq("'", alias(adjacent(/[0-7]+/), $.digits)),
-        seq("`", $.character),
+        seq("`", choice($.character, alias($._row_break, $.character))),
       ),
     _digit_code: ($) => rawDigit($),
     _scalar_digit_code: ($) => alias(/[0-9A-F]/, $.digits),
@@ -1647,41 +1443,18 @@ export default grammar({
           alias(adjacent(/[0-9a-fA-F]+/), $.digits),
         ),
       ),
-    delimiter: ($) =>
-      choice(
-        /[().<>/|\x5b\]]/,
-        $._double_bar,
-        $._brace_escape,
-        $._name_delimiter,
-        $._name_textDelimiter,
-      ),
-    text_builtin: ($) =>
-      choice(
-        $._name_textSymbol,
-        $._name_textDelimiter,
-        $._name_textFont,
-        $._name_textSize,
-        $._shared_escape,
-        $._brace_escape,
-        $._final_backslash,
-      ),
-    text_line_break: ($) => $._double_backslash,
     ...wordRules,
-    control_sequence: () => /\\[a-zA-Z]+/,
     number: ($) =>
-      prec.right(
-        choice(
+      choice(
+        $._integer,
+        seq(
           $._integer,
-          seq(
-            $._integer,
-            alias($._trailing_dot, "."),
-            optional($._immediate_digits),
-          ),
-          $._leading_decimal,
+          alias($._trailing_dot, "."),
+          optional($._immediate_digits),
         ),
+        $._leading_decimal,
       ),
     _integer: ($) => choice($.digits, seq($._integer, $._thousands)),
-    leading_decimal: ($) => $._leading_decimal,
     _leading_decimal: ($) =>
       seq(alias($._leading_dot, "."), $._immediate_digits),
     _thousands: ($) =>

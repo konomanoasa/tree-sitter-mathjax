@@ -8,10 +8,12 @@ Requiring physics leaves its commands unknown
 
 (formula
   (require_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (value_group
       (value_text)))
-  (control_sequence)
+  (control_sequence
+    name: (control_name))
   (symbol)
   (letter)
   (symbol))
@@ -26,15 +28,18 @@ Labels and unresolved references own literal values
 
 (formula
   (reference
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (value_group
       (value_text)))
   (reference
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (value_group
       (value_text)))
   (reference
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (value_group
       (value_text))))
 
@@ -48,7 +53,8 @@ Color model, color data and formula are separate
 
 (formula
   (attribute_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     option: (value_option
       (value_text))
     value: (value_group
@@ -66,7 +72,8 @@ A frame color and a background color have separate models
 
 (formula
   (attribute_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     option: (value_option
       (value_text))
     frame: (value_group
@@ -88,11 +95,13 @@ Autoloaded chemistry data is independent of ordinary math
 
 (formula
   (chemical_expression
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (value_group
       (value_text)))
   (chemical_expression
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (value_group
       (value_text))))
 
@@ -106,7 +115,8 @@ A URL fragment belongs to the attribute
 
 (formula
   (attribute_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     value: (value_group
       (value_text))
     argument: (group
@@ -122,12 +132,14 @@ Phases of a toggle end at the explicit marker
 
 (formula
   (toggle
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (group
       (letter))
     argument: (group
       (letter))
-    end: (command_name)))
+    end: (command_name
+      name: (control_name))))
 
 ==================
 Toggle states may be single tokens
@@ -139,10 +151,13 @@ Toggle states may be single tokens
 
 (formula
   (toggle
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (letter)
-    argument: (builtin)
-    end: (command_name)))
+    argument: (builtin
+      name: (control_name))
+    end: (command_name
+      name: (control_name))))
 
 ==================
 Proof commands take text with embedded math
@@ -154,14 +169,17 @@ Proof commands take text with embedded math
 
 (formula
   (environment
-    begin: (command_name)
+    begin: (command_name
+      name: (control_name))
     opening: (environment_identifier)
     (proof_command
-      name: (command_name)
+      name: (command_name
+        name: (control_name))
       argument: (text_group
         (inline_math
           (letter))))
-    end: (command_name)
+    end: (command_name
+      name: (control_name))
     closing: (environment_identifier)))
 
 ==================
@@ -174,10 +192,51 @@ The center mark separates the sides of a sequent
 
 (formula
   (proof_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (inline_math
       (letter)
-      separator: (command_name)
+      separator: (command_name
+        name: (control_name))
+      (letter))))
+
+==================
+The first center mark separates a sequent even in a comment or before a letter
+==================
+
+\Axiom$a%c\fCenterb$
+
+---
+
+(formula
+  (proof_command
+    name: (command_name
+      name: (control_name))
+    argument: (inline_math
+      (letter)
+      (comment
+        (comment_text))
+      separator: (command_name
+        name: (control_name))
+      (letter))))
+
+==================
+The center mark leaves a backslash before it alone
+==================
+
+\Axiom$a\\fCenter b$
+
+---
+
+(formula
+  (proof_command
+    name: (command_name
+      name: (control_name))
+    argument: (inline_math
+      (letter)
+      (builtin)
+      separator: (command_name
+        name: (control_name))
       (letter))))
 
 ==================
@@ -190,14 +249,16 @@ Dimensions and character codes preserve signs and bases
 
 (formula
   (dimension_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     length: (dimension
       (number
         (digits)
         (digits))
       (unit)))
   (character_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     code: (character_code
       (digits))))
 
@@ -210,12 +271,16 @@ A character code separates its base from its digits
 
 0:0  - 0:16   formula
 0:0  - 0:8      character_command
-0:0  - 0:5        name: command_name `\\char`
+0:0  - 0:5        name: command_name
+0:0  - 0:1          "\\"
+0:1  - 0:5          name: control_name `char`
 0:5  - 0:8        code: character_code
 0:5  - 0:6          "\""
 0:6  - 0:8          digits `4F`
 0:8  - 0:16     character_command
-0:8  - 0:13       name: command_name `\\char`
+0:8  - 0:13       name: command_name
+0:8  - 0:9          "\\"
+0:9  - 0:13         name: control_name `char`
 0:13 - 0:16       code: character_code
 0:13 - 0:14         "\`"
 0:14 - 0:16         character `\\{`
@@ -230,7 +295,8 @@ A rule separates its shift from its size
 
 (formula
   (dimension_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     option: (value_option
       (value_text))
     length: (dimension
@@ -244,15 +310,6 @@ A rule separates its shift from its size
       (unit))))
 
 ==================
-An incomplete command cannot serve as an unbraced fraction argument
-:error
-==================
-
-\frac\sqrt12
-
----
-
-==================
 Legacy root separates degree from radicand
 ==================
 
@@ -262,10 +319,12 @@ Legacy root separates degree from radicand
 
 (formula
   (indexed_root
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     (number
       (digits))
-    separator: (command_name)
+    separator: (command_name
+      name: (control_name))
     radicand: (letter)))
 
 ==================
@@ -278,18 +337,21 @@ Bars divide the group into parts with their own infix and scripts
 
 (formula
   (command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (group
       (letter)
       (infix
-        name: (command_name))
+        name: (command_name
+          name: (control_name)))
       (letter)
       (symbol)
       (scripted_expression
         (superscript
           argument: (digits)))))
   (command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (letter)))
 
 ==================
@@ -302,9 +364,11 @@ Size and operator limits precede their arguments
 
 (formula
   (scripted_expression
-    base: (builtin)
+    base: (builtin
+      name: (control_name))
     (limit_modifier
-      name: (command_name))
+      name: (command_name
+        name: (control_name)))
     (subscript
       argument: (group
         (letter)

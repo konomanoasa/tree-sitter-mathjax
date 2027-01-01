@@ -64,6 +64,7 @@ test("grammar registrations match the supported languages", () => {
       path: ".",
       highlights: "queries/highlights.scm",
       "external-files": [
+        "tokens.json",
         "src/tokens.h",
         "unicode/characters.js",
         "unicode/properties.json",

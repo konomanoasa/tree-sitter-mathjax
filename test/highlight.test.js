@@ -9,12 +9,15 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
+import language from "@konomanoasa/tree-sitter-mathjax";
+import Parser from "tree-sitter";
 import {
   createTreeSitter,
   grammars,
   packageName,
   root,
 } from "../scripts/tree-sitter.js";
+import { createParser } from "./support/parser.js";
 
 const highlightTimeoutMs = 60_000;
 const firstThemeColor = 17;
@@ -191,6 +194,29 @@ test("Groups highlight letters and braces separately from layout", () => {
     [2, 3, "variable"],
     [4, 5, "punctuation.bracket"],
   ]);
+});
+
+test("Control names and prefixes are captured separately and an escape is captured once", () => {
+  const source = "\\alpha\\%\\?";
+  const tree = createParser().parse(source);
+  const query = new Parser.Query(language, language.HIGHLIGHTS_QUERY);
+  assert.deepEqual(
+    query
+      .captures(tree.rootNode)
+      .map(({ node, name }) => [
+        node.startIndex,
+        node.endIndex,
+        node.text,
+        name,
+      ]),
+    [
+      [0, 1, "\\", "function.builtin"],
+      [1, 6, "alpha", "function.builtin"],
+      [6, 8, "\\%", "function.builtin"],
+      [8, 9, "\\", "function.macro"],
+      [9, 10, "?", "function.macro"],
+    ],
+  );
 });
 
 test("Commands, numbers and comments keep their distinct byte ranges", () => {

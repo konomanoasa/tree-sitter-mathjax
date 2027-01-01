@@ -3,6 +3,108 @@ import { test } from "node:test";
 import { walk } from "./support/cst.js";
 import { checkHistory, createParser } from "./support/parser.js";
 
+test("Outer fields keep the whole control sequence and its name starts after the backslash", () => {
+  const parser = createParser();
+  for (const { source, owner, field, type, start, end } of [
+    {
+      source: "\\frac12",
+      owner: "fraction",
+      field: "name",
+      type: "command_name",
+      start: 0,
+      end: 5,
+    },
+    {
+      source: "\\def\\?{x}\\?",
+      owner: "macro_definition",
+      field: "target",
+      type: "macro_name",
+      start: 4,
+      end: 6,
+    },
+    {
+      source: "\\hat\\?",
+      owner: "command",
+      field: "argument",
+      type: "control_sequence",
+      start: 4,
+      end: 6,
+    },
+    {
+      source: "\\root a\\of b",
+      owner: "indexed_root",
+      field: "separator",
+      type: "command_name",
+      start: 7,
+      end: 10,
+    },
+  ]) {
+    const root = parser.parse(source).rootNode;
+    assert.equal(root.hasError, false, source);
+    const node = root.descendantsOfType(owner)[0]?.childForFieldName(field);
+    assert.ok(node, source);
+    assert.deepEqual(
+      [node.type, node.startIndex, node.endIndex],
+      [type, start, end],
+      source,
+    );
+    assert.deepEqual(
+      node.children.map((child, index) => [
+        child.type,
+        child.isNamed,
+        child.childCount,
+        node.fieldNameForChild(index),
+        child.startIndex,
+        child.endIndex,
+      ]),
+      [
+        ["\\", false, 0, undefined, start, start + 1],
+        ["control_name", true, 0, "name", start + 1, end],
+      ],
+      source,
+    );
+    assert.equal(
+      node.childForFieldName("name")?.text,
+      source.slice(start + 1, end),
+      source,
+    );
+  }
+});
+
+test("The role of each spelling determines whether it contains a control name", () => {
+  const parser = createParser();
+  for (const { source, expected } of [
+    { source: "\\def\\?{x}\\?", expected: ["def", "?", "?"] },
+    { source: "\\def\\\\{x}\\\\", expected: ["def", "\\"] },
+    { source: "\\newcommand{?}{x}", expected: ["newcommand"] },
+    { source: "\\newenvironment\\?{}{}", expected: ["newenvironment", "?"] },
+    { source: "\\let\\?=\\%", expected: ["let", "?", "%"] },
+    { source: "\\label{\\%\\😀}", expected: ["label", "%", "😀"] },
+    {
+      source: "\\left\\|\\right\\|\\|\\*",
+      expected: ["left", "right", "|", "*"],
+    },
+    { source: "\\Braket{a\\|b}\\Set{a\\|b}", expected: ["Braket", "Set"] },
+    {
+      source: "\\left\\langle x\\right\\rangle",
+      expected: ["left", "langle", "right", "rangle"],
+    },
+    {
+      source: "\\text{\\'e\\,\\(x\\)\\%}\\(",
+      expected: ["text", "'", ",", "("],
+    },
+    { source: "\\char`\\?\\verb|\\?|% \\?\n\\", expected: ["char", "verb"] },
+  ]) {
+    const root = parser.parse(source).rootNode;
+    assert.equal(root.hasError, false, source);
+    assert.deepEqual(
+      root.descendantsOfType("control_name").map((node) => node.text),
+      expected,
+      source,
+    );
+  }
+});
+
 test("An incomplete command always leaves a visible error or missing node", () => {
   const parser = createParser();
   for (const source of [
@@ -67,6 +169,38 @@ const conditions = [
     ],
   },
   {
+    name: "The argument of the modulus word may be any element without scripts",
+    accepted: [
+      "\\mod\\mathfrak{p}",
+      "\\mod\\operatorname{a}(b)",
+      "\\mod\\raise1em a",
+      "\\mod\\matrix{a}",
+      "\\mod\\begin{matrix}a\\end{matrix}",
+      "\\mod\\label{a}b",
+      "\\mod\\def\\x{}b",
+      "a\\mod\\above1em b",
+      "\\mod\\braket\\over a",
+      "x^\\mod\\hat a",
+    ],
+    rejected: ["\\mod", "\\mod^2", "\\matrix{\\mod&a}", "\\pmod\\hat a"],
+  },
+  {
+    name: "A space that comes before an argument cannot stand for it",
+    accepted: [
+      "\\text\u3000a",
+      "\\newcommand\\f\u3000a",
+      "\\color\u3000a",
+      "\\raise1em\u3000",
+    ],
+    rejected: [
+      "\\hat\u3000",
+      "\\text\u3000",
+      "\\matrix{\\text\u3000&a}",
+      "\\newcommand\\f\u3000",
+      "\\color\u3000",
+    ],
+  },
+  {
     name: "Each part of a body takes at most one infix",
     accepted: [
       "{a\\over b}\\over c",
@@ -90,9 +224,14 @@ const conditions = [
     rejected: ["x^2'", "x'_a'", "x_a_b", "x^", "x^_2", "x^'"],
   },
   {
-    name: "Only annotations stand between a script mark and its argument",
-    accepted: ["x^\\nonumber2", "x_\\label{a}{b}", "x^\\fCenter2"],
-    rejected: ["x^\\bf2", "x^\\limits2", "x^\\label{a}", "x^\\large2"],
+    name: "Annotations and limit modifiers may precede a script argument",
+    accepted: [
+      "x^\\nonumber2",
+      "x_\\label{a}{b}",
+      "x^\\fCenter2",
+      "\\sum^\\limits\\nolimits2",
+    ],
+    rejected: ["x^\\bf2", "\\sum^\\limits", "x^\\label{a}", "x^\\large2"],
   },
   {
     name: "A delimiter is a known delimiter or an undefined control sequence",
@@ -148,6 +287,7 @@ const conditions = [
       "\\text%a",
       "\\text{\\foo}",
       "\\text{\\'{}}",
+      "\\cases{a&b\\\u00a0}",
       "\\hbox{$a_b$}",
     ],
     rejected: [
@@ -166,7 +306,6 @@ const conditions = [
     name: "A root and a stacked relation need their middle command",
     accepted: [
       "\\root{a\\of b}\\of c",
-      "\\root \\left(a% \\of b\n\\right) \\of c",
       "\\root\\of x",
       "\\buildrel\\over x",
       "\\buildrel a\\over ''",
@@ -175,13 +314,21 @@ const conditions = [
     rejected: [
       "\\root a",
       "\\root a\\of",
+      "\\root \\left(a% \\of b\n\\right) \\of c",
       "\\buildrel a",
       "\\buildrel a\\over",
     ],
   },
   {
-    name: "Braces in literal tokens pair with braces in root comments",
+    name: "Braces in comments and literal tokens pair to find the end of a range",
     accepted: [
+      "\\hat{%{\n{%}\n}}",
+      "\\frac{\\verb|{|%}\n}{b}",
+      "\\sqrt[a%{\nb%}\n]{c}",
+      "\\text{\\(%{\n\\)%}\n\\)}",
+      "\\text{{%}\n%{\n}}",
+      "\\begin{CD}A@>%{\n>%}\n>b>B\\end{CD}",
+      "\\cases{a&%{\n%}\n}",
       "\\root \\char`{a% \\of} \\of b",
       "\\root \\let\\x={a% \\of} \\of b",
       "\\root a%{\n\\def\\x}{} % \\of b",
@@ -189,11 +336,49 @@ const conditions = [
       "\\root {\\verb!}!%{\n} % \\of b",
     ],
     rejected: [
+      "\\hat{%{\n}",
+      "\\frac{\\verb|}|}{b}",
+      "\\sqrt[a%{\nb]{c}",
+      "\\text{$%{\n$}",
+      "\\text{a{\\char`}}b}",
+      "\\newcommand\\x[1][}]{a}",
       "\\root \\char`\\{a% \\of} \\of b",
       "\\root \\let\\x={a% \\of b",
-      "\\root \\verb!}!%{ \\of b",
-      "\\root \\verb!}{!{} % \\of b",
+      "\\root \\verb!}! \\of b",
     ],
+  },
+  {
+    name: "Backslashes pair from the start of the enclosing argument even across a verbatim delimiter",
+    accepted: [
+      String.raw`{\verb\a\}`,
+      String.raw`\hat{\verb\\}`,
+      String.raw`\hat{\verb\a\\{x\verb!}!}`,
+      String.raw`\hat{\verb\a\{x\verb!{!}}`,
+      String.raw`\hat{\verb!{!\verb\a\\}x}`,
+      String.raw`\text{$\verb\a\$x$}`,
+      String.raw`\text{\(\verb\a\\)x\)}`,
+      String.raw`\root\verb\a\\\of b`,
+      String.raw`\root\verb\a\\\often\of b`,
+    ],
+    rejected: [
+      String.raw`{\verb\a\\}`,
+      String.raw`\hat{\verb\a\}`,
+      String.raw`\hat{\verb\\\}`,
+      String.raw`\hat{\verb|a|\}`,
+      String.raw`\hat{\verb\a\\{x}`,
+      String.raw`\hat{\verb\a\\alpha\}`,
+      String.raw`\root\verb\a\\of b`,
+      String.raw`\sqrt[\verb\a\]x`,
+    ],
+  },
+  {
+    name: "A separator overlapping the verbatim delimiter belongs to the verbatim",
+    accepted: [
+      String.raw`\root\verb\a\of x\of b`,
+      String.raw`\buildrel\verb\a\over x\over b`,
+      String.raw`\text{\(\verb\a\)x\)}`,
+    ],
+    rejected: [String.raw`\root\verb\a\of x`],
   },
   {
     name: "A toggle ends at its marker and may be empty",
@@ -258,6 +443,19 @@ const conditions = [
     ],
   },
   {
+    name: "An arrow label must end with a complete command",
+    accepted: [
+      String.raw`\begin{CD}a@A\verb\a\\limitsA xA b\end{CD}`,
+      String.raw`\begin{CD}a@V\verb\a\Vx VVb\end{CD}`,
+      String.raw`\begin{CD}a@>\verb\a\\>>b\end{CD}`,
+    ],
+    rejected: [
+      String.raw`\begin{CD}a@A\verb\a\\hatA xA b\end{CD}`,
+      String.raw`\begin{CD}a@V\verb\a\\verbV xV xV xV b\end{CD}`,
+      String.raw`\begin{CD}a@A\verb\a\AxAAb\end{CD}`,
+    ],
+  },
+  {
     name: "An environment name is a token or a balanced group without backslashes",
     accepted: [
       "\\begin a x\\end a",
@@ -268,8 +466,22 @@ const conditions = [
     rejected: [
       "\\begin{a\\b}x\\end{a\\b}",
       "\\begin{matrix}x\\end{pmatrix}",
+      "\\begin{matrix}x\\end{matrix }",
       "\\begin{matrix}x\\end{foo}",
       "\\begin{foo}x",
+    ],
+  },
+  {
+    name: "An indentation takes up to three lengths and three alignments",
+    accepted: [
+      "\\begin{indentalign}{}x\\end{indentalign}",
+      "\\begin{indentalign}l x\\end{indentalign}",
+      "\\begin{indentalign}[1em][][2em]{lcr}x\\end{indentalign}",
+    ],
+    rejected: [
+      "\\begin{indentalign}{lcrl}x\\end{indentalign}",
+      "\\begin{indentalign}{l r}x\\end{indentalign}",
+      "\\begin{indentalign}[][][][]{l}x\\end{indentalign}",
     ],
   },
   {
@@ -282,7 +494,12 @@ const conditions = [
       "\\let\\f= a",
       "\\let\\f=",
       "\\let\\f}",
+      "\\hat{\\let\\f}",
+      "\\sqrt[\\let\\f=]{x}",
+      "\\text{$\\let\\f$}",
+      "\\root\\let\\f\\of x",
       "\\newenvironment{e}[1][a]{#1}{}",
+      "\\newcolumntype{d}[1][{x}",
       "\\DeclareMathOperator*\\f{a}",
     ],
     rejected: [
@@ -290,6 +507,7 @@ const conditions = [
       "\\newcommand\\f[a]{x}",
       "\\newcommand\\f[2",
       "\\def\\f",
+      "\\matrix{\\let\\f}",
       "\\def f{x}",
       "\\def\\f#a{x}",
       "\\def\\f#\u30001{x}",
@@ -344,6 +562,7 @@ const conditions = [
       '\\char"41',
       "\\char`a",
       "\\char`\\ ",
+      "\\char`\\\\",
       "\\unicode{x41}",
       "\\unicode{0x41}",
       "\\unicode[.5,0.1]{65}",
@@ -367,8 +586,18 @@ const conditions = [
   },
   {
     name: "A sequent keeps its center mark between dollar signs",
-    accepted: ["\\Axiom$a\\fCenter b$", "\\UnaryInf$\\fCenter$"],
-    rejected: ["\\Axiom$a$", "\\Axiom{a\\fCenter b}", "\\Axiom$a\\fCenter b"],
+    accepted: [
+      "\\UnaryInf$\\fCenter$",
+      "\\Axiom$a\\\\\\fCenter b$",
+      "\\Axiom$a%\\\\fCenter b$",
+      "\\Axiom$\\char`\\\\fCenter b$",
+    ],
+    rejected: [
+      "\\Axiom$a$",
+      "\\Axiom{a\\fCenter b}",
+      "\\Axiom$a\\fCenter b",
+      "\\Axiom\x24{a\\\\fCenter b}$",
+    ],
   },
   {
     name: "A box takes the next item",
@@ -438,7 +667,7 @@ test("Inserting a definition preserves the relative ranges of the next control s
     checkHistory(prefix + source, [
       { startIndex: 0, remove: prefix },
     ]).toString(),
-    "(formula (control_sequence) (group (letter)) (group (letter)))",
+    "(formula (control_sequence name: (control_name)) (group (letter)) (group (letter)))",
   );
 });
 

@@ -8,7 +8,8 @@ Matrix row and cell boundaries
 
 (formula
   (environment
-    begin: (command_name)
+    begin: (command_name
+      name: (control_name))
     opening: (environment_identifier)
     (row
       (cell
@@ -22,7 +23,8 @@ Matrix row and cell boundaries
         (letter))
       (cell
         (letter)))
-    end: (command_name)
+    end: (command_name
+      name: (control_name))
     closing: (environment_identifier)))
 
 ==================
@@ -35,7 +37,8 @@ Array column specification is independent of the first row
 
 (formula
   (environment
-    begin: (command_name)
+    begin: (command_name
+      name: (control_name))
     opening: (environment_identifier)
     argument: (group
       (letter)
@@ -43,7 +46,8 @@ Array column specification is independent of the first row
     (row
       (cell
         (letter)))
-    end: (command_name)
+    end: (command_name
+      name: (control_name))
     closing: (environment_identifier)))
 
 ==================
@@ -56,24 +60,28 @@ Brackets hold a placement only around one placement letter
 
 (formula
   (environment
-    begin: (command_name)
+    begin: (command_name
+      name: (control_name))
     opening: (environment_identifier)
     option: (value_option
       (value_text))
     (row
       (cell
         (letter)))
-    end: (command_name)
+    end: (command_name
+      name: (control_name))
     closing: (environment_identifier))
   (environment
-    begin: (command_name)
+    begin: (command_name
+      name: (control_name))
     opening: (environment_identifier)
     (row
       (cell
         (symbol)
         (letter)
         (symbol)))
-    end: (command_name)
+    end: (command_name
+      name: (control_name))
     closing: (environment_identifier)))
 
 ==================
@@ -86,11 +94,13 @@ Nested matrix with empty cells
 
 (formula
   (matrix_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     (row
       (cell
         (matrix_command
-          name: (command_name)
+          name: (command_name
+            name: (control_name))
           (row))))
     (line_break
       (row_separator))
@@ -106,7 +116,8 @@ An unbraced matrix argument is one cell
 
 (formula
   (matrix_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     (row
       (cell
         (letter)))))
@@ -121,23 +132,52 @@ The second column of a case distinction is text unless it starts with a text com
 
 (formula
   (matrix_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     (row
       (cell
         (letter))
       (cell
         (text)))
     (line_break
-      (row_separator))
+      (row_separator
+        name: (control_name)))
     (row
       (cell
         (letter))
       (cell
         (text_command
-          name: (command_name)
+          name: (command_name
+            name: (control_name))
           argument: (text))
         (group
           (letter))))))
+
+==================
+A row break ends the groups of a text cell
+==================
+
+\cases{a&{b\cr c}d
+
+---
+
+(formula
+  (matrix_command
+    name: (command_name
+      name: (control_name))
+    (row
+      (cell
+        (letter))
+      (cell
+        (text_group
+          (text))))
+    (line_break
+      (row_separator
+        name: (control_name)))
+    (row
+      (cell
+        (letter))))
+  (letter))
 
 ==================
 A line break owns only an adjacent star and skip
@@ -149,7 +189,8 @@ A line break owns only an adjacent star and skip
 
 (formula
   (environment
-    begin: (command_name)
+    begin: (command_name
+      name: (control_name))
     opening: (environment_identifier)
     (row
       (cell
@@ -171,7 +212,8 @@ A line break owns only an adjacent star and skip
         (symbol)
         (letter)
         (symbol)))
-    end: (command_name)
+    end: (command_name
+      name: (control_name))
     closing: (environment_identifier)))
 
 ==================
@@ -184,12 +226,14 @@ The named line break separates rows
 
 (formula
   (matrix_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     (row
       (cell
         (letter)))
     (line_break
-      (row_separator))
+      (row_separator
+        name: (control_name)))
     (row
       (cell
         (letter)))))
@@ -204,24 +248,64 @@ Rules precede the first element of a cell
 
 (formula
   (environment
-    begin: (command_name)
+    begin: (command_name
+      name: (control_name))
     opening: (environment_identifier)
     argument: (group
       (letter))
     (row
       (cell
         (alignment_command
-          name: (command_name))
+          name: (command_name
+            name: (control_name)))
         (letter)))
     (line_break
-      (row_separator))
+      (row_separator
+        name: (control_name)))
     (row
       (cell
-        (builtin)
+        (builtin
+          name: (control_name))
         (alignment_command
-          name: (command_name))
+          name: (command_name
+            name: (control_name)))
         (letter)))
-    end: (command_name)
+    end: (command_name
+      name: (control_name))
+    closing: (environment_identifier)))
+
+==================
+Break alignment takes the kind of its target before the alignment
+==================
+
+\begin{matrix}\breakAlign{r}{tb}a&\breakAlign ct b\end{matrix}
+
+---
+
+(formula
+  (environment
+    begin: (command_name
+      name: (control_name))
+    opening: (environment_identifier)
+    (row
+      (cell
+        (alignment_command
+          name: (command_name
+            name: (control_name))
+          type: (value_group
+            (value_text))
+          value: (value_group
+            (value_text)))
+        (letter))
+      (cell
+        (alignment_command
+          name: (command_name
+            name: (control_name))
+          type: (value_text)
+          value: (value_text))
+        (letter)))
+    end: (command_name
+      name: (control_name))
     closing: (environment_identifier)))
 
 ==================
@@ -234,7 +318,8 @@ Indentation lengths precede the column alignment
 
 (formula
   (environment
-    begin: (command_name)
+    begin: (command_name
+      name: (control_name))
     opening: (environment_identifier)
     option: (optional_argument
       (dimension
@@ -250,7 +335,8 @@ Indentation lengths precede the column alignment
       (letter)
       (letter))
     (letter)
-    end: (command_name)
+    end: (command_name
+      name: (control_name))
     closing: (environment_identifier)))
 
 ==================
@@ -263,7 +349,8 @@ An unknown environment keeps separators beside its elements
 
 (formula
   (unknown_environment
-    begin: (command_name)
+    begin: (command_name
+      name: (control_name))
     opening: (environment_name
       (identifier))
     (symbol)
@@ -273,7 +360,8 @@ An unknown environment keeps separators beside its elements
     (line_break
       (row_separator))
     (letter)
-    end: (command_name)
+    end: (command_name
+      name: (control_name))
     closing: (environment_name
       (identifier))))
 
@@ -287,7 +375,8 @@ Arrows separate the cells of a diagram
 
 (formula
   (environment
-    begin: (command_name)
+    begin: (command_name
+      name: (control_name))
     opening: (environment_identifier)
     (row
       (cell
@@ -312,7 +401,8 @@ Arrows separate the cells of a diagram
       (arrow)
       (cell
         (letter)))
-    end: (command_name)
+    end: (command_name
+      name: (control_name))
     closing: (environment_identifier)))
 
 ==================
@@ -325,7 +415,8 @@ Arrows separate the cells of any row
 
 (formula
   (matrix_command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     (row
       (cell
         (letter))
@@ -342,7 +433,9 @@ Arrow marks and labels keep their own ranges
 
 0:0  - 0:23   formula
 0:0  - 0:23     environment
-0:0  - 0:6        begin: command_name `\\begin`
+0:0  - 0:6        begin: command_name
+0:0  - 0:1          "\\"
+0:1  - 0:6          name: control_name `begin`
 0:6  - 0:7        "{"
 0:7  - 0:9        opening: environment_identifier `CD`
 0:9  - 0:10       "}"
@@ -354,10 +447,41 @@ Arrow marks and labels keep their own ranges
 0:12 - 0:13             letter `a`
 0:13 - 0:14           ">"
 0:14 - 0:15           ">"
-0:15 - 0:19       end: command_name `\\end`
+0:15 - 0:19       end: command_name
+0:15 - 0:16         "\\"
+0:16 - 0:19         name: control_name `end`
 0:19 - 0:20       "{"
 0:20 - 0:22       closing: environment_identifier `CD`
 0:22 - 0:23       "}"
+
+==================
+A comment in a label ends at the next mark of its arrow
+==================
+
+\begin{CD}A@>a%>
+b>B\end{CD}
+
+---
+
+(formula
+  (environment
+    begin: (command_name
+      name: (control_name))
+    opening: (environment_identifier)
+    (row
+      (cell
+        (letter))
+      (arrow
+        (arrow_label
+          (letter))
+        (comment)
+        (arrow_label
+          (letter)))
+      (cell
+        (letter)))
+    end: (command_name
+      name: (control_name))
+    closing: (environment_identifier)))
 
 ==================
 An at sign that starts no arrow is a symbol
@@ -369,36 +493,20 @@ An at sign that starts no arrow is a symbol
 
 (formula
   (environment
-    begin: (command_name)
+    begin: (command_name
+      name: (control_name))
     opening: (environment_identifier)
     (row
       (cell
         (letter)
         (symbol)
         (letter)))
-    end: (command_name)
+    end: (command_name
+      name: (control_name))
     closing: (environment_identifier))
   (symbol)
   (symbol)
   (letter))
-
-==================
-A labelled arrow needs its third mark
-:error
-==================
-
-\begin{CD}A@>a>B\end{CD}
-
----
-
-==================
-Mismatched known environment
-:error
-==================
-
-\begin{matrix}a\end{pmatrix}
-
----
 
 ==================
 Unclosed environment

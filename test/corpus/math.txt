@@ -8,7 +8,8 @@ Fraction groups own their respective contents
 
 (formula
   (fraction
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     numerator: (group
       (letter))
     denominator: (group
@@ -24,7 +25,8 @@ Unbraced fraction arguments take one digit each
 
 (formula
   (fraction
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     numerator: (digits)
     denominator: (digits)))
 
@@ -38,20 +40,51 @@ An unbraced command argument is one token
 
 (formula
   (command
-    name: (command_name)
-    argument: (builtin))
+    name: (command_name
+      name: (control_name))
+    argument: (builtin
+      name: (control_name)))
   (command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (scripted_expression
       (primes)))
   (command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (line_break
       (row_separator)))
   (command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (infix
-      name: (command_name))))
+      name: (command_name
+        name: (control_name)))))
+
+==================
+A command after the modulus word keeps its arguments
+==================
+
+a\mod\frac12b\mod cd
+
+---
+
+(formula
+  (letter)
+  (command
+    name: (command_name
+      name: (control_name))
+    argument: (fraction
+      name: (command_name
+        name: (control_name))
+      numerator: (digits)
+      denominator: (digits)))
+  (letter)
+  (command
+    name: (command_name
+      name: (control_name))
+    argument: (letter))
+  (letter))
 
 ==================
 A fraction must have a denominator
@@ -71,7 +104,8 @@ The fraction prefix does not split unknown control words
 ---
 
 (formula
-  (control_sequence)
+  (control_sequence
+    name: (control_name))
   (group
     (letter))
   (group
@@ -87,14 +121,16 @@ Root degree and radicand are separate
 
 (formula
   (radical
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     index: (optional_argument
       (number
         (digits)))
     radicand: (group
       (letter)))
   (radical
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     radicand: (letter)))
 
 ==================
@@ -107,16 +143,19 @@ Roots and scripts take a whole fraction as an unbraced argument
 
 (formula
   (radical
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     radicand: (fraction
-      name: (command_name)
+      name: (command_name
+        name: (control_name))
       numerator: (digits)
       denominator: (digits)))
   (scripted_expression
     base: (letter)
     (superscript
       argument: (fraction
-        name: (command_name)
+        name: (command_name
+          name: (control_name))
         numerator: (digits)
         denominator: (digits)))))
 
@@ -163,11 +202,13 @@ x'^2\sum^a\limits_b
     (superscript
       argument: (digits)))
   (scripted_expression
-    base: (builtin)
+    base: (builtin
+      name: (control_name))
     (superscript
       argument: (letter))
     (limit_modifier
-      name: (command_name))
+      name: (command_name
+        name: (control_name)))
     (subscript
       argument: (letter))))
 
@@ -181,7 +222,8 @@ x\bf^2
 
 (formula
   (letter)
-  (builtin)
+  (builtin
+    name: (control_name))
   (scripted_expression
     (superscript
       argument: (digits))))
@@ -204,11 +246,35 @@ x^.5y^\label{a}12
     base: (letter)
     (superscript
       (reference
-        name: (command_name)
+        name: (command_name
+          name: (control_name))
         argument: (value_group
           (value_text)))
       argument: (number
         (digits)))))
+
+==================
+Limit modifiers and annotations before a script argument belong to the script
+==================
+
+\sum^\limits\label{a}b
+
+---
+
+(formula
+  (scripted_expression
+    base: (builtin
+      name: (control_name))
+    (superscript
+      (limit_modifier
+        name: (command_name
+          name: (control_name)))
+      (reference
+        name: (command_name
+          name: (control_name))
+        argument: (value_group
+          (value_text)))
+      argument: (letter))))
 
 ==================
 Duplicate superscripts require grouping
@@ -230,22 +296,27 @@ Nested delimiters keep the middle delimiter in its enclosing pair
 (formula
   (delimited_expression
     opening: (left_delimiter
-      name: (command_name)
+      name: (command_name
+        name: (control_name))
       (delimiter))
     (delimited_expression
       opening: (left_delimiter
-        name: (command_name)
+        name: (command_name
+          name: (control_name))
         (delimiter))
       (letter)
       closing: (right_delimiter
-        name: (command_name)
+        name: (command_name
+          name: (control_name))
         (delimiter)))
     (middle_delimiter
-      name: (command_name)
+      name: (command_name
+        name: (control_name))
       (delimiter))
     (letter)
     closing: (right_delimiter
-      name: (command_name)
+      name: (command_name
+        name: (control_name))
       (delimiter))))
 
 ==================
@@ -259,21 +330,26 @@ Each part between middle delimiters takes its own infix
 (formula
   (delimited_expression
     opening: (left_delimiter
-      name: (command_name)
+      name: (command_name
+        name: (control_name))
       (delimiter))
     (letter)
     (infix
-      name: (command_name))
+      name: (command_name
+        name: (control_name)))
     (letter)
     (middle_delimiter
-      name: (command_name)
+      name: (command_name
+        name: (control_name))
       (delimiter))
     (letter)
     (infix
-      name: (command_name))
+      name: (command_name
+        name: (control_name)))
     (letter)
     closing: (right_delimiter
-      name: (command_name)
+      name: (command_name
+        name: (control_name))
       (delimiter))))
 
 ==================
@@ -287,13 +363,15 @@ a\over b\\c\over d
 (formula
   (letter)
   (infix
-    name: (command_name))
+    name: (command_name
+      name: (control_name)))
   (letter)
   (line_break
     (row_separator))
   (letter)
   (infix
-    name: (command_name))
+    name: (command_name
+      name: (control_name)))
   (letter))
 
 ==================
@@ -307,11 +385,14 @@ An undefined control sequence can stand as a delimiter
 (formula
   (delimited_expression
     opening: (left_delimiter
-      name: (command_name)
-      (control_sequence))
+      name: (command_name
+        name: (control_name))
+      (control_sequence
+        name: (control_name)))
     (letter)
     closing: (right_delimiter
-      name: (command_name)
+      name: (command_name
+        name: (control_name))
       (delimiter))))
 
 ==================
@@ -324,11 +405,13 @@ Size commands accept a braced delimiter
 
 (formula
   (sized_delimiter
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     (delimiter_group
       (delimiter)))
   (fraction
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     left: (delimiter)
     right: (delimiter)
     thickness: (value_group
@@ -368,10 +451,12 @@ Prefix command and infix fraction marker differ
 
 (formula
   (command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (letter))
   (infix
-    name: (command_name))
+    name: (command_name
+      name: (control_name)))
   (letter))
 
 ==================
@@ -385,12 +470,14 @@ A box owns the declarations before its item and can be the base of a script
 (formula
   (scripted_expression
     base: (dimension_command
-      name: (command_name)
+      name: (command_name
+        name: (control_name))
       length: (dimension
         (number
           (digits))
         (unit))
-      (builtin)
+      (builtin
+        name: (control_name))
       argument: (letter))
     (superscript
       argument: (digits))))
@@ -406,7 +493,8 @@ A box takes only the first of the scripts that follow it
 (formula
   (scripted_expression
     base: (dimension_command
-      name: (command_name)
+      name: (command_name
+        name: (control_name))
       length: (dimension
         (number
           (digits))
@@ -427,15 +515,19 @@ An infix or a style that follows a bracket command is its whole argument
 
 (formula
   (command
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     argument: (infix
-      name: (command_name)))
+      name: (command_name
+        name: (control_name))))
   (scripted_expression
     (subscript
       argument: (digits)))
   (command
-    name: (command_name)
-    argument: (builtin))
+    name: (command_name
+      name: (control_name))
+    argument: (builtin
+      name: (control_name)))
   (letter))
 
 ==================
@@ -448,9 +540,11 @@ A stacked relation separates the label from its base
 
 (formula
   (relation
-    name: (command_name)
+    name: (command_name
+      name: (control_name))
     (letter)
-    separator: (command_name)
+    separator: (command_name
+      name: (control_name))
     base: (letter)))
 
 ==================
@@ -463,8 +557,10 @@ The argument after a middle command is one token
 
 (formula
   (indexed_root
-    name: (command_name)
-    separator: (command_name)
+    name: (command_name
+      name: (control_name))
+    separator: (command_name
+      name: (control_name))
     radicand: (digits))
   (number
     (digits)))
